@@ -36,9 +36,17 @@ import cv2
 import joblib
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    from torch.utils.data import DataLoader, TensorDataset
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    nn = None  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
+    DataLoader = None  # type: ignore[assignment]
+    TensorDataset = None  # type: ignore[assignment]
 from sklearn.decomposition import PCA
 from sklearn.ensemble import HistGradientBoostingClassifier, IsolationForest, RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -62,7 +70,6 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.utils.class_weight import compute_sample_weight
-from torch.utils.data import DataLoader, TensorDataset
 
 from io_utils import (
     canonical_scene_family,
@@ -322,65 +329,68 @@ def _pair_to_cnn_tensor(left_bgr: np.ndarray, right_bgr: np.ndarray, size: Tuple
 
 
 # ----------------------------------------------------------------------------- 端到端 Quality-CNN（支持 Grad-CAM）
-class QualityCNN(nn.Module):
-    """轻量化双视图质量分类 CNN（支持 Grad-CAM 可解释热图提取）。"""
+if nn is not None:
+    class QualityCNN(nn.Module):
+        """轻量化双视图质量分类 CNN（支持 Grad-CAM 可解释热图提取）。"""
 
-    def __init__(self, in_ch: int = 6, num_classes: int = 2):
-        super().__init__()
-        self.stem = nn.Sequential(
-            nn.Conv2d(in_ch, 24, 3, stride=2, padding=1, bias=False),
-            nn.BatchNorm2d(24),
-            nn.GELU(),
-            nn.Conv2d(24, 48, 3, stride=2, padding=1, bias=False),
-            nn.BatchNorm2d(48),
-            nn.GELU(),
-            nn.Conv2d(48, 64, 3, stride=2, padding=1, bias=False),
-            nn.BatchNorm2d(64),
-            nn.GELU(),
-        )
-        self.last_conv = nn.Sequential(
-            nn.Conv2d(64, 96, 3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(96),
-            nn.GELU(),
-        )
-        self.head = nn.Sequential(
-            nn.AdaptiveAvgPool2d(1),
-            nn.Flatten(),
-            nn.Dropout(0.25),
-            nn.Linear(96, 48),
-            nn.GELU(),
-            nn.Linear(48, num_classes),
-        )
-        self._feat = None
-        self._grad = None
+        def __init__(self, in_ch: int = 6, num_classes: int = 2):
+            super().__init__()
+            self.stem = nn.Sequential(
+                nn.Conv2d(in_ch, 24, 3, stride=2, padding=1, bias=False),
+                nn.BatchNorm2d(24),
+                nn.GELU(),
+                nn.Conv2d(24, 48, 3, stride=2, padding=1, bias=False),
+                nn.BatchNorm2d(48),
+                nn.GELU(),
+                nn.Conv2d(48, 64, 3, stride=2, padding=1, bias=False),
+                nn.BatchNorm2d(64),
+                nn.GELU(),
+            )
+            self.last_conv = nn.Sequential(
+                nn.Conv2d(64, 96, 3, stride=1, padding=1, bias=False),
+                nn.BatchNorm2d(96),
+                nn.GELU(),
+            )
+            self.head = nn.Sequential(
+                nn.AdaptiveAvgPool2d(1),
+                nn.Flatten(),
+                nn.Dropout(0.25),
+                nn.Linear(96, 48),
+                nn.GELU(),
+                nn.Linear(48, num_classes),
+            )
+            self._feat = None
+            self._grad = None
 
-    def _save_grad(self, grad: torch.Tensor) -> None:
-        self._grad = grad
+        def _save_grad(self, grad: "torch.Tensor") -> None:
+            self._grad = grad
 
-    def forward(self, x: torch.Tensor, capture_cam: bool = False) -> torch.Tensor:
-        h = self.stem(x)
-        f = self.last_conv(h)
-        if capture_cam:
-            self._feat = f
-            f.register_hook(self._save_grad)
-        return self.head(f)
+        def forward(self, x: "torch.Tensor", capture_cam: bool = False) -> "torch.Tensor":
+            h = self.stem(x)
+            f = self.last_conv(h)
+            if capture_cam:
+                self._feat = f
+                f.register_hook(self._save_grad)
+            return self.head(f)
 
-    def compute_gradcam(self, x: torch.Tensor, target_class: int = 1) -> np.ndarray:
-        """返回归一化 [0, 1] Grad-CAM 热图（与输入图尺寸一致）。"""
-        self.eval()
-        self.zero_grad()
-        x_in = x.clone().detach().requires_grad_(True)
-        logits = self.forward(x_in, capture_cam=True)
-        score = logits[0, target_class]
-        score.backward()
-        if self._grad is None or self._feat is None:
-            return np.zeros((x.shape[2], x.shape[3]), dtype=np.float32)
-        weights = self._grad.mean(dim=(2, 3), keepdim=True)
-        cam = F.relu((weights * self._feat).sum(dim=1, keepdim=True))
-        cam = F.interpolate(cam, size=(x.shape[2], x.shape[3]), mode="bilinear", align_corners=False)
-        cam_np = cam[0, 0].detach().cpu().numpy()
-        cam_np = (cam_np - cam_np.min()) / max(cam_np.max() - cam_np.min(), 1e-6)
-        return cam_np.astype(np.float32)
+        def compute_gradcam(self, x: "torch.Tensor", target_class: int = 1) -> np.ndarray:
+            """返回归一化 [0, 1] Grad-CAM 热图（与输入图尺寸一致）。"""
+            self.eval()
+            self.zero_grad()
+            x_in = x.clone().detach().requires_grad_(True)
+            logits = self.forward(x_in, capture_cam=True)
+            score = logits[0, target_class]
+            score.backward()
+            if self._grad is None or self._feat is None:
+                return np.zeros((x.shape[2], x.shape[3]), dtype=np.float32)
+            weights = self._grad.mean(dim=(2, 3), keepdim=True)
+            cam = F.relu((weights * self._feat).sum(dim=1, keepdim=True))
+            cam = F.interpolate(cam, size=(x.shape[2], x.shape[3]), mode="bilinear", align_corners=False)
+            cam_np = cam[0, 0].detach().cpu().numpy()
+            cam_np = (cam_np - cam_np.min()) / max(cam_np.max() - cam_np.min(), 1e-6)
+            return cam_np.astype(np.float32)
+else:
+    QualityCNN = None  # type: ignore[assignment,misc]
 
 
 def build_stereo_quality_real(

@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
-"""PolarStereo-Micro AI —— 16 页「Porcelain Prism · 光学杂志发布会」高品位汇报 PPT。
+"""PolarStereo-Micro AI —— 16 页技术与方法汇报 PPT 生成脚本。
 
-设计铁律：
+规范说明：
 1. 严格 16 页（≤20 页），适配 3 分钟内流畅汇报节奏；
-2. 6 套定制高分辨率艺术背景（bg_hero_prism / bg_dark_sapphire / bg_dark_aurora /
-   bg_porcelain_a / bg_porcelain_b / bg_porcelain_c）交替变换，全篇视觉高度统一但不重复；
-3. 瓷白证据页与深午夜蓝宝石毛玻璃英雄页节奏明快，卡片带半透明光学层次感与柔和色彩；
-4. 统一页码：第 2–16 页固定右下角统一位置、统一字体（Consolas）与字号（11pt），封面不放页码；
-5. 正文引用采用 [1]–[8] 编号标注，与第 15 页标准学术参考文献列表一一对应；
-6. 100% 动态读取真实 JSON/CSV 指标；全篇零个人信息，第 16 页仅写角色与职责不署具体人名。
+2. 6 套定制高分辨率背景交替变换，全篇布局统一、对比度清晰；
+3. 统一页码：第 2–16 页固定右下角统一位置、统一字体（Consolas）与字号（11pt），封面不放页码；
+4. 正文引用采用 [1]–[8] 编号标注，与第 15 页标准学术参考文献列表一一对应；
+5. 100% 动态读取真实 JSON/CSV 指标；全篇零个人信息，第 16 页仅写角色与职责不署具体人名。
 """
 
 from __future__ import annotations
@@ -133,7 +131,7 @@ def _header(slide, page_num: int, total: int, kicker: str, title: str, dark: boo
 
     # 统一页码：第 2–16 页固定右下角、统一字体 Consolas、统一字号 11pt
     _rect(slide, ML, 6.96, CW, 0.015, BORDER_DK if dark else BORDER_LT, rounded=False)
-    _text(slide, ML, 7.03, 6.0, 0.30, "PolarStereo-Micro AI  ·  光学杂志风格学术汇报", size=10, color=mut)
+    _text(slide, ML, 7.03, 6.0, 0.30, "PolarStereo-Micro AI  ·  液晶偏振 3D 显微立体感知与智能质检", size=10, color=mut)
     _text(slide, SW - ML - 1.5, 7.03, 1.5, 0.30, f"{page_num:02d} / {total:02d}",
           size=11, color=acc, bold=True, font=FONT_MONO, align=PP_ALIGN.RIGHT)
 
@@ -176,9 +174,9 @@ def main() -> None:
     _text(s, 0.85, 3.45, 8.2, 0.90, "面向液晶偏振单光路 3D 显微系统的\n多任务立体感知与智能质检平台", size=26, color=TEAL_LT, bold=True)
     _rect(s, 0.85, 4.65, 2.1, 0.05, ROSE_GOLD, rounded=False)
     _text(s, 0.85, 4.92, 7.6, 0.50, "PolarStereo-Micro AI 项目组  ｜  2026 年 12 月", size=15, color=BODY_DARK)
-    _text(s, 0.85, 5.42, 7.6, 0.40, "聚焦先验 · ConvGRU · 异方差不确定度 · 知识蒸馏 · 原生毛玻璃工作台", size=13, color=MUTED_DARK)
+    _text(s, 0.85, 5.42, 7.6, 0.40, "聚焦先验 · ConvGRU · 异方差不确定度 · 知识蒸馏 · ONNX / C++ 部署", size=13, color=MUTED_DARK)
 
-    # 封面右侧 3 枚漂浮毛玻璃 KPI 胶囊
+    # 封面右侧 3 枚核心指标卡片
     for idx_k, (lbl, val, acc) in enumerate([
         ("独立测试集 EPE", f"{m4['epe_all']:.3f} px", TEAL_LT),
         ("384×512 实时吞吐", f"{m4['fps_pairs']:.1f} FPS", VIOLET_LT),
@@ -326,17 +324,43 @@ def main() -> None:
           "· 未切换羽毛图 → 拦截\n  (p=1.00, 偏振串扰)",
           size=13, color=INK_DARK)
 
-    # ============================================================ P14: PRISM FROST 原生桌面端
+    # ============================================================ P14: 核心物理原理与 ONNX / C++ 部署链路
     s = prs.slides.add_slide(BLANK)
     _bg(s, "bg_dark_aurora.png")
-    _header(s, 14, TOTAL, "13 · Desktop Studio", "PRISM FROST 毛玻璃原生 PyQt5 工作台", dark=True)
-    _rect(s, ML, 1.32, 5.82, 3.55, GLASS_DK, line=TEAL_LT, line_pt=1.1)
-    _pic_fit(s, SHOTS / "ui_tab1_middlebury.png", ML + 0.08, 1.40, 5.66, 3.39)
-    _rect(s, ML + 6.12, 1.32, 5.82, 3.55, GLASS_DK, line=VIOLET_LT, line_pt=1.1)
-    _pic_fit(s, SHOTS / "ui_tab2_3d_cloud.png", ML + 6.20, 1.40, 5.66, 3.39)
-    _kpi_card(s, ML, 5.12, 3.82, 1.42, "纯本地桌面运行", "PyQt5 + ONNX", "无需浏览器 · 兼容 SingleCamPro C++ 接口", TEAL_LT, dark=True)
-    _kpi_card(s, ML + 4.06, 5.12, 3.82, 1.42, "交互式 3D 视窗", "60 FPS 点云", "置信度实时滤噪 + 平滑高度剖面仪", VIOLET_LT, dark=True)
-    _kpi_card(s, ML + 8.12, 5.12, 3.82, 1.42, "退化压力实验室", "4 维度实时注入", "串扰 / 离焦 / 曝光比 / 错帧偏移", ROSE_GOLD, dark=True)
+    _header(s, 14, TOTAL, "13 · Principles & Deployment", "核心物理建模原理与 ONNX / C++ 部署链路", dark=True)
+
+    # 左侧：核心算法与概率建模原理
+    _rect(s, ML, 1.38, 5.82, 3.45, GLASS_DK, line=TEAL_LT, line_pt=1.2)
+    _text(s, ML + 0.28, 1.60, 5.26, 0.40, "核心算法与概率建模原理", size=17, color=TEAL_LT, bold=True)
+    _text(
+        s, ML + 0.28, 2.12, 5.26, 2.48,
+        "1. 聚焦梯度先验支路：提取 Sobel 与 Laplacian\n"
+        "   高频清晰度线索，增强浅景深边界视差判别力\n"
+        "2. 异方差不确定度建模：Laplace NLL 同步回归\n"
+        "   尺度 b(x,y)，置信度 c = exp(−α·b) 自动抑制飞点\n"
+        "3. 教师蒸馏与自监督：M3 高置信软标签权重对齐\n"
+        "   结合 0.85·DSSIM + 0.15·L1 光度重投影一致性",
+        size=13.5, color=BODY_DARK,
+    )
+
+    # 右侧：跨平台推理与上位机集成链路
+    _rect(s, ML + 6.12, 1.38, 5.82, 3.45, GLASS_DK, line=VIOLET_LT, line_pt=1.2)
+    _text(s, ML + 6.40, 1.60, 5.26, 0.40, "ONNX 跨平台推理与 C++ 上位机桥接", size=17, color=VIOLET_LT, bold=True)
+    _text(
+        s, ML + 6.40, 2.12, 5.26, 2.48,
+        "1. ONNX opset-17 导出：动态 (B,3,H,W) 输入，\n"
+        "   边缘填充至 16 倍数后精确裁剪回原生分辨率\n"
+        "2. C++ 零侵入桥接：严格兼容 StereoMatcher.h 的\n"
+        "   configure / compute / computeWithConfidence\n"
+        "3. 离线可执行客户端：集成 ONNX Runtime、质检门\n"
+        "   与三维相对高度点云管线，免环境部署运行",
+        size=13.5, color=BODY_DARK,
+    )
+
+    # 底部 3 枚纯技术 KPI 卡片
+    _kpi_card(s, ML, 5.10, 3.82, 1.44, "ONNX 数值一致性", f"{onnx_i['max_abs_diff_disp']:.5f} px", f"模型体积 {onnx_i['onnx_size_mb']:.2f} MB · opset 17", TEAL_LT, dark=True)
+    _kpi_card(s, ML + 4.06, 5.10, 3.82, 1.44, "实时稠密吞吐", f"{m4['fps_pairs']:.1f} FPS", f"384×512 延迟 {m4['latency_ms']:.2f} ms · 100% 覆盖", VIOLET_LT, dark=True)
+    _kpi_card(s, ML + 8.12, 5.10, 3.82, 1.44, "上位机兼容接口", "StereoMatcher.h", "输出置信度图与 QualityAlertCode", ROSE_GOLD, dark=True)
 
     # ============================================================ P15: 参考文献（标准学术格式）
     s = prs.slides.add_slide(BLANK)
@@ -371,7 +395,7 @@ def main() -> None:
     roles = [
         ("角色 A · 数据与质检组", "Middlebury/ETH3D 审计、12/3 零泄漏划分、SGBM 基线、8 模型质检与归因分析"),
         ("角色 B · 立体模型与评测组", "M1–M4 网络设计、stride=4 修复、ConvGRU、蒸馏、ONNX 与 E1–E6 图表"),
-        ("角色 C · 软件工程与交付组", "PRISM FROST 毛玻璃桌面端、C++ 桥接接口、LaTeX 报告、PPT 与汇报视频"),
+        ("角色 C · 软件工程与交付组", "ONNX 跨平台导出、C++ 桥接接口、离线桌面推理客户端与技术报告/汇报整合"),
     ]
     ry = 4.70
     for rt, rd in roles:

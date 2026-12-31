@@ -36,7 +36,7 @@ SCAN_EXTS = {".py", ".md", ".tex", ".txt", ".json", ".csv", ".bat", ".h", ".cpp"
 def make_code_zip() -> Path:
     SUBMIT.mkdir(parents=True, exist_ok=True)
     out_zip = SUBMIT / "02_完整代码_PolarStereo-Micro.zip"
-    skip_parts = {"__pycache__", ".pytest_cache", "middlebury_v3", "eth3d", "real_micro", "_video_tmp", "predictions", "sgbm_baseline"}
+    skip_parts = {"__pycache__", ".pytest_cache", "middlebury_v3", "eth3d", "real_micro", "_video_tmp", "_build_release", "_pdf_preview", "predictions", "sgbm_baseline"}
     with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for p in sorted(CODE.rglob("*")):
             if not p.is_file():
@@ -84,7 +84,7 @@ def _extract_binary_text(path: Path) -> str:
 def scan_privacy() -> list[tuple[str, str]]:
     hits = []
     regex = re.compile("|".join(FORBIDDEN_PATTERNS))
-    skip_dirs = {".git", "__pycache__", "middlebury_v3", "eth3d", "real_micro", "_video_tmp", "sgbm_baseline", "predictions"}
+    skip_dirs = {".git", "__pycache__", "middlebury_v3", "eth3d", "real_micro", "_video_tmp", "_build_release", "_pdf_preview", "sgbm_baseline", "predictions"}
     bin_exts = {".pptx", ".pdf"}
     for p in ROOT.rglob("*"):
         if not p.is_file():

@@ -143,7 +143,7 @@
 
 在数据工程方面，本文修正了 Middlebury v3 官方浮点视差文件 \texttt{.pfm} 头信息中 \texttt{scale=-1/255} 的常见解码陷阱（该值仅指示小端字节序，不可用于缩放像素视差），并识别出 15 组训练场景中隐藏的 3 对同场景曝光/光照/校正变体（\texttt{Motorcycle/E}、\texttt{Piano/L}、\texttt{Playtable/P}），按 12 个独立物理场景族执行严格的“外层 12 组开发集（10 训 + 2 验）/ 3 组独立场景测试集（\texttt{Adirondack}、\texttt{Pipes}、\texttt{Recycle}）”零泄漏划分。在质检模块中，基于真实双目图像构造包含 6 类物理退化的 \texttt{StereoQuality-Real} 基准（225 对样本），提取 16 维物理与统计特征，采用 5 折 \texttt{StratifiedGroupKFold} $\times 3$ 种子系统对比 8 组模型（含规则基线、无监督 \texttt{IsolationForest}、5 类经典学习器/MLP 及端到端双视图 \texttt{Quality-CNN}）；最优表格模型取得 \textbf{ROC-AUC = 0.9958、Macro-F1 = 0.9722}，7 类故障病因诊断准确率达 94.2\%，显著优于现有单阈值规则（\texttt{validRatio<10\%}）。
 
-在深度立体匹配模块中，本文修复了参考代码 \texttt{stride=8} 误按 \texttt{4} 还原的尺度缺陷，统一强制 \texttt{feature\_stride=4} 断言，递进设计并真实训练了四代神经网络：\texttt{M1 Corr3D-Stereo}、\texttt{M2 Polar2D-UncNet}（引入 Sobel/Laplacian 聚焦梯度感知支路与异方差 Laplace NLL 不确定度头）、\texttt{M3 Polar2D-GRU}（4 步 ConvGRU 循环视差细化）与高速轻量学生网络 \texttt{M4 PolarStereo-MicroNet}（融合 M3 教师高置信软伪标签蒸馏与光度 SSIM 自监督）。在独立测试集上，\textbf{M4 实现 100\% 稠密预测，EPE(all) = 4.859\,px、EPE(nocc) = 4.269\,px}，在典型显微分辨率 $384\times512$ 下延迟仅 \textbf{27.85\,ms（35.9\,pairs/s）}，超越 30\,pairs/s 实时目标且较传统 \texttt{SGBM-Default}（155.5\,ms，丢点 24.8\%）提速 \textbf{5.6$\times$}；在重度偏振串扰（$\epsilon=0.35$）、严重曝光失衡（$1.85\times$）及遮挡边界分层上，深度模型误差分别较 \texttt{SGBM-Default} 降低 \textbf{58\%、45\% 与 42.4\%}。本文同时坦诚分析小样本下深度模型在常规纹理区相对稀疏 SGBM 的精度权衡，完成了消融、跨尺度/ETH3D 零样本泛化与真实显微实拍迁移验证，并准确定位了旧采集配置未启用液晶切换指令导致的双视图近乎重合根因。最终交付 \textbf{PRISM FROST} 毛玻璃原生 PyQt5 桌面工作台、ONNX Runtime 导出模型及兼容 \texttt{SingleCamPro} 签名的 C++ 桥接接口。
+在深度立体匹配模块中，本文修复了参考代码 \texttt{stride=8} 误按 \texttt{4} 还原的尺度缺陷，统一强制 \texttt{feature\_stride=4} 断言，递进设计并真实训练了四代神经网络：\texttt{M1 Corr3D-Stereo}、\texttt{M2 Polar2D-UncNet}（引入 Sobel/Laplacian 聚焦梯度感知支路与异方差 Laplace NLL 不确定度头）、\texttt{M3 Polar2D-GRU}（4 步 ConvGRU 循环视差细化）与高速轻量学生网络 \texttt{M4 PolarStereo-MicroNet}（融合 M3 教师高置信软伪标签蒸馏与光度 SSIM 自监督）。在独立测试集上，\textbf{M4 实现 100\% 稠密预测，EPE(all) = 4.859\,px、EPE(nocc) = 4.269\,px}，在典型显微分辨率 $384\times512$ 下延迟仅 \textbf{27.85\,ms（35.9\,pairs/s）}，超越 30\,pairs/s 实时目标且较传统 \texttt{SGBM-Default}（155.5\,ms，丢点 24.8\%）提速 \textbf{5.6$\times$}；在重度偏振串扰（$\epsilon=0.35$）、严重曝光失衡（$1.85\times$）及遮挡边界分层上，深度模型误差分别较 \texttt{SGBM-Default} 降低 \textbf{58\%、45\% 与 42.4\%}。本文同时坦诚分析小样本下深度模型在常规纹理区相对稀疏 SGBM 的精度权衡，完成了消融、跨尺度/ETH3D 零样本泛化与真实显微实拍迁移验证，并准确定位了旧采集配置未启用液晶切换指令导致的双视图近乎重合根因。最终交付 ONNX Runtime 跨平台推理模型（3.12\,MB，最大数值误差 0.00002\,px）、兼容 \texttt{SingleCamPro} 签名的 C++ 桥接接口及离线桌面推理客户端。
 
 \vspace{0.4em}
 \noindent{\sffamily\bfseries 关键词：}双目立体视觉；3D 显微成像；液晶偏振光栅；ConvGRU；异方差不确定度；帧质量诊断；知识蒸馏
@@ -447,24 +447,36 @@ M4 PolarStereo-MicroNet & 4.859 & 4.269 & 5.864 & 4.888 & 11.363 \\
 在真实显微样本审计中，本文发现 \texttt{feather\_01} 与 \texttt{feather\_02} 的左右图平均绝对像素差仅为 \textbf{0.44}，ORB 稀疏匹配水平位移中位数为 \textbf{0.0\,px}（导致传统 \texttt{SGBM-Default} 有效视差占比为 \textbf{0.0\%}，而全暗帧 \texttt{dark\_abnormal\_01} 反而因暗噪声出现 5.0\% 伪匹配！）。交叉核查旧工程 \texttt{SingleCamPlus} 配置文件确认：\textbf{三份旧配置中 \texttt{control.enabled} 均为 \texttt{false}，软件实际并未向液晶驱动板下发 L/R 偏振切换指令}。这一真实发现有力佐证了新版 \texttt{SingleCamPro} 强制开启同步控制的必要性，也解释了为何必须严格以无监督指标汇报实拍结果而非强行宣称立体深度精度。
 \end{honestbox}
 
-\subsection{PRISM FROST 毛玻璃原生桌面工作台展示}
-基于 PyQt5 纯本地离线架构开发的 \textbf{PolarStereo-Micro Studio} 采用深蓝宝石光学暗室与半透明毛玻璃美学，内置 4 大交互页（智能质检与实时推理、3D 交互点云与高度剖面、光学退化压力实验室、实验全景控制台）。图~\ref{fig:ui} 展示了实机运行截图。
+\subsection{ONNX 跨平台部署、C++ 上位机桥接与离线推理链路}
+为推动算法从实验室训练脚本平滑迁移至课题组 LCPG 3D 显微上位机系统，本文构建了“ONNX opset-17 静态图导出 $\to$ C++ 零侵入接口桥接 $\to$ 离线桌面推理客户端”三层工程部署链路：
 
-\begin{figure}[H]
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+  \item \textbf{ONNX 静态图导出与动态尺寸协议}：将轻量学生网络 \texttt{M4 PolarStereo-MicroNet}（0.776\,M 参数）连同异方差不确定度输出头联合导出为 \texttt{polarstereo\_micro.onnx}（\textbf{3.12\,MB}，opset 17）。输入层支持动态高宽维度 $(B,3,H,W)$，并在预处理阶段自动执行边缘复制填充至 16 的倍数、推理后精确裁剪回原生分辨率，消除下采样对齐误差。数值一致性校验表明，PyTorch 与 ONNX Runtime 间最大视差绝对误差仅为 \textbf{0.00002\,px}，纯 CPU（$384\times512$）延迟为 \textbf{114.1\,ms}，CUDA GPU 延迟为 \textbf{27.85\,ms（35.9\,pairs/s）}。
+  \item \textbf{兼容 \texttt{SingleCamPro} 的 C++ 桥接层}：在 \texttt{02\_代码/cpp\_bridge/} 中实现 \texttt{OnnxStereoMatcher} 类，与课题组现有上位机 \texttt{StereoMatcher.h} 保持严格函数签名一致（见表~\ref{tab:cpp_bridge}），可直接作为 \texttt{StereoSGBM} 的无缝替换引擎，并扩展输出异方差像素置信度 $c=\exp(-\alpha\hat{b})$ 及帧级异常告警码 \texttt{QualityAlertCode}（目前因开发机缺少 Qt/Pylon SDK，尚未完成实验室联合编译压测）。
+  \item \textbf{离线免配置桌面推理客户端封装}：基于 ONNX Runtime 与 \texttt{scikit-learn} 质检模型包（\texttt{quality\_gate.joblib}）构建纯本地离线可执行客户端，完整封装双视图 16 维特征实时质检与 7 类病因概率输出、BM/SGBM/M4 ONNX 多引擎对照、基于置信度阈值的三维相对高度点云滤波与高度剖面采样，以及偏振串扰 $\epsilon$/离焦 $\sigma$/曝光比/错帧偏移四维可控退化仿真管线。
+\end{enumerate}
+
+\begin{table}[H]
 \centering
-\includegraphics[width=0.49\textwidth]{\figpath/../ui_tab1_middlebury.png}\hfill
-\includegraphics[width=0.49\textwidth]{\figpath/../ui_tab2_3d_cloud.png}\\[6pt]
-\includegraphics[width=0.49\textwidth]{\figpath/../ui_tab3_stress_lab.png}\hfill
-\includegraphics[width=0.49\textwidth]{\figpath/../ui_dark_frame_alert.png}
-\caption{PolarStereo-Micro Studio 实机截图（左上：独立测试集推理与 7 类诊断光谱；右上：3D 点云与相对高度剖面仪；左下：光学退化压力实验室；右下：真实全暗异常帧自动告警拦截）。}
-\label{fig:ui}
-\end{figure}
+\caption{C++ ONNX 桥接类 \texttt{OnnxStereoMatcher} 接口规范与上位机兼容性对照}
+\label{tab:cpp_bridge}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.45cm} >{\raggedright\arraybackslash}p{3.85cm} >{\raggedright\arraybackslash}X}
+\toprule
+接口签名 & 关键参数 / 输出 & 设计作用与兼容说明 \\
+\midrule
+\texttt{configure}\newline\texttt{(const DepthConfig\&)} & \texttt{onnxModelPath}, \texttt{gratingPeriodUm}, \texttt{confThreshold}, \texttt{useCudaIfAvailable} & 加载 ONNX 会话并自动选择 CUDA/CPU Provider；兼容原有视差与 \texttt{swapLR} 参数 \\
+\texttt{compute}\newline\texttt{(L, R, color, disp, valid)} & \texttt{cv::Mat} BGR 双视图 $\to$ 伪彩深度、\texttt{CV\_32F} 视差、有效率 & 与原 \texttt{SingleCamPro/StereoMatcher::compute} 签名完全一致，支持零侵入替换 \\
+\texttt{computeWithConfidence}\newline\texttt{(..., conf, valid, alert)} & 同步输出像素置信度图 $c\in[0,1]$ 与 \texttt{QualityAlertCode} & 利用异方差尺度 $\hat{b}$ 过滤低置信飞点，并上报欠曝/过曝/严重离焦/低置信状态码 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ============================== 第5章 ==============================
 \section{项目总结与改进建议}
 
 \subsection{完成情况与核心结论}
-本项目完整打通了“数据审计修正 $\to$ 传统基线 $\to$ 8 模型智能质检 $\to$ 四代递进深度视差网络与蒸馏 $\to$ ONNX 导出与 C++ 桥接 $\to$ 原生毛玻璃桌面端”全链路工程闭环，并形成三项核心学术与工程结论：
+本项目完整打通了“数据审计修正 $\to$ 传统基线 $\to$ 8 模型智能质检 $\to$ 四代递进深度视差网络与蒸馏 $\to$ ONNX 导出与 C++ 桥接 $\to$ 离线桌面推理客户端”全链路工程闭环，并形成三项核心学术与工程结论：
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
   \item \textbf{严密评估协议保障结论可信}：修复 \texttt{.pfm} 误缩放缺陷并消除 Middlebury 变体同源泄漏，结合 5 折 \texttt{StratifiedGroupKFold} 与独立 3 场景测试集，杜绝虚高指标。
   \item \textbf{轻量化物理感知网络打破实时性--鲁棒性瓶颈}：\texttt{M4 PolarStereo-MicroNet} 以 0.776\,M 参数实现 \textbf{35.9\,pairs/s} 实时稠密吞吐（较 SGBM 提速 5.6$\times$）；\texttt{M3 Polar2D-GRU} 取得最优不确定度校准（AUSE=0.2198），且在遮挡边界、重度偏振串扰（-58\%）与曝光失衡（-45\%）下显著优于 SGBM。
@@ -512,7 +524,7 @@ M4 PolarStereo-MicroNet & 4.859 & 4.269 & 5.864 & 4.888 & 11.363 \\
 \appendix
 \section{代码目录结构与一键复现指令}
 本项目全部源代码、配置文件、导出模型、真实日志与测试均存放于仓库 \texttt{02\_代码/} 目录中，支持在配备 Python 3.12 与 PyTorch CUDA 的环境中完整复现：
-\begin{lstlisting}[language=bash]
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\scriptsize,aboveskip=6pt,belowskip=4pt]
 # 1. 运行传统 BM / SGBM 立体匹配基线（严格 12/3 物理场景族划分）
 python 02_代码/src/sgbm_baseline.py --root <MiddEval3> --subset trainingQ --split test --save-depth
 
@@ -527,7 +539,7 @@ python 02_代码/src/train_stereo.py --model m4_micro --epochs 60 --teacher outp
 python 02_代码/src/eval_suite.py
 python 02_代码/src/make_figures.py
 
-# 5. 运行自动化单元测试与启动 PRISM FROST 原生桌面工作台
+# 5. 运行自动化单元测试与启动离线桌面推理客户端
 pytest 02_代码/tests -v
 python 02_代码/src/desktop_app.py
 \end{lstlisting}

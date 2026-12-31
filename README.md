@@ -4,20 +4,39 @@
 
 # PolarStereo-Micro AI
 
-**面向液晶偏振单光路 3D 显微系统的多任务立体感知、智能质检与 PRISM FROST 毛玻璃桌面工作台**
+**面向液晶偏振单光路 3D 显微系统的多任务立体感知、智能质检与 ONNX/C++ 部署框架**
 
 ![Python](https://img.shields.io/badge/Python-3.12-0F2942?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-AMP_FP16-0D9488?logo=pytorch&logoColor=white)
 ![ONNX](https://img.shields.io/badge/ONNX_Runtime-opset_17-7C3AED)
-![PyQt5](https://img.shields.io/badge/Desktop_UI-PRISM_FROST_PyQt5-F472B6)
+![Throughput](https://img.shields.io/badge/M4_Throughput-35.9_FPS-0284C7)
 ![Zero Leakage](https://img.shields.io/badge/Eval-12%2F3_Family_Split-10B981)
-![Anonymous](https://img.shields.io/badge/Repo-Anonymous_Public-334155)
+![Release](https://img.shields.io/badge/Release-v1.0.0_Win64-2563EB)
 
 </div>
 
 ---
 
-## 核心亮点一览
+## 快速下载软件（Windows 免安装离线版）
+
+无需配置 Python、CUDA 或 PyTorch，直接下载解压即可在 Windows 10/11 64 位电脑上离线运行 `M4 ONNX` 立体视差推理与 8 模型智能质检门：
+
+- **一键直链下载**：[PolarStereo-Micro-Studio-v1.0.0-win64.zip](https://github.com/Tangseng525/polarstereo-micro-ai/releases/download/v1.0.0/PolarStereo-Micro-Studio-v1.0.0-win64.zip)（**195.1 MB**）
+- **发布页地址**：[GitHub Releases · Latest (v1.0.0)](https://github.com/Tangseng525/polarstereo-micro-ai/releases/latest)
+- **SHA-256 校验码**：`90e3b5db848be59bf73b8d96a0b0e0379b931e86123eef76e8a9023df3e7caca`
+
+| 项 | 说明 |
+|---|---|
+| **运行环境** | Windows 10 / 11 (x64)，免安装、免联网、零 Python 依赖 |
+| **内置模型** | `polarstereo_micro.onnx`（`3.12 MB`，opset 17）+ `quality_gate.joblib`（8 模型质检包）+ `BM/SGBM` 传统基线 |
+| **内置样例与结果** | Middlebury 独立测试场景（`Adirondack / Pipes / Recycle`）、课题组实拍显微预览图与全部 E1–E6 评测图表 |
+| **快速上手（3 步）** | 1. 点击上方直链下载 `.zip` 压缩包 → 2. 解压至不含特殊权限限制的目录 → 3. 双击 `PolarStereo-Micro-Studio.exe` 即可运行 |
+
+> 完整训练脚本、权重与复现流程请见下方 [目录结构与快速复现](#目录结构与快速复现)。
+
+---
+
+## 核心技术成果一览
 
 | 维度 | 核心成果（全部源自真实运行日志） |
 |---|---|
@@ -25,24 +44,47 @@
 | **实时高精度立体重建** | **`M4 PolarStereo-MicroNet`**（`0.776M` 参数）：独立测试集 **EPE `4.859 px`**、`nocc` **`4.269 px`**、**100% 稠密无空洞**、`384×512` 延迟仅 **`27.85 ms`（`35.9 pairs/s`）**，较传统 `SGBM-Default` 提速 **`5.6×`** |
 | **8 模型智能质检门** | 在 `StereoQuality-Real`（225 对真实像素级图像、12 物理场景族）上 5 折 `StratifiedGroupKFold × 3 种子`：**最优 `LogisticRegression` ROC-AUC `0.9958`**（现行 `validRatio<10%` 规则仅 `0.5833`）；**7 类病因细粒度诊断 `94.2%`** |
 | **真实显微根因发现** | 在旧版实拍羽毛图上零样本发现左右图平均绝对差仅 **`0.44`**（`dx=0 px`），核查确认旧采集配置 `control.enabled=false` 未向液晶驱动板下发 L/R 切换指令；质检门 **100% 拦截**全暗异常帧与未切换异常帧 |
-| **工程与视觉闭环** | 原生离线 **PRISM FROST 毛玻璃 PyQt5 桌面工作台**（含 60 FPS 纯 NumPy 交互式 3D 点云与剖面仪、退化压力实验室）、ONNX 导出（`3.12 MB`，误差 `0.00002 px`）与兼容 `SingleCamPro/StereoMatcher.h` 的 C++ 桥接接口 |
+| **跨平台工程部署** | ONNX opset-17 导出（`3.12 MB`，最大绝对误差 `0.00002 px`）、严格兼容 `SingleCamPro/StereoMatcher.h` 的 C++ 桥接接口（`OnnxStereoMatcher`）与免安装离线推理客户端 |
 
 ---
 
-## PRISM FROST 毛玻璃原生桌面工作台实景
+## 核心技术原理与方法设计
 
-<p align="center">
-  <img src="docs/assets/ui_tab1_middlebury.png" width="49%" alt="Tab 1 独立测试集实时推理与 7 类诊断光谱">
-  <img src="docs/assets/ui_tab2_3d_cloud.png" width="49%" alt="Tab 2 交互式 3D 点云与相对高度剖面仪">
-</p>
-<p align="center">
-  <img src="docs/assets/ui_tab3_stress_lab.png" width="49%" alt="Tab 3 光学退化压力实验室">
-  <img src="docs/assets/ui_dark_frame_alert.png" width="49%" alt="真实全暗异常帧自动拦截告警">
-</p>
-<p align="center">
-  <img src="docs/assets/studio_3d_demo.gif" width="60%" alt="交互式 3D 相对高度点云旋转演示">
-  <br><sub>纯 PyQt5 + NumPy 60 FPS 交互式 3D 相对高度点云（支持鼠标拖拽旋转、滚轮缩放与置信度阈值实时滤噪）</sub>
-</p>
+### 1. LCPG 单光路偏振分光成像机理与退化建模
+液晶偏振光栅（LCPG）单光路 3D 显微系统利用单物镜与正交圆偏振衍射分光（+1/-1 级），经四分之一波片与快速液晶相位延迟器分时选通采集左/右视差图像对（PG1 周期 `72.6 μm` / `±0.84°`，PG2 周期 `56.9 μm` / `±1.07°`，前期样机 LCG `110 μm`，横向分辨率 `0.691–0.870 μm`）。针对高速分时采集引入的典型物理退化，系统建立了四维可控压测算子：
+- **液晶偏振串扰**：$I'_L = (1-\epsilon)I_L + \epsilon I_R$，$I'_R = (1-\epsilon)I_R + \epsilon I_L$（模拟相位延迟不足导致的双像鬼影）；
+- **浅景深离焦模糊**：各向同性高斯核（标准差 $\sigma \in [0, 6]$ px）退化；
+- **温漂曝光失衡**：左右通道非对称增益（$1.0\times$–$1.85\times$）；
+- **A/B 错帧失步**：极线垂直方向像素平移 $\Delta y$ 与低纹理明场灰块遮挡。
+
+### 2. 数据审计与零泄漏评估协议
+- **修复 `.pfm` 误缩放陷阱**：Middlebury 官方浮点视差头字段 `scale=-0.003922`（`-1/255`）仅用于指示小端字节序，原始数据本身即为像素视差。错误乘以 $|scale|$ 会把 `9–67 px` 真实视差压缩至 `0.04–0.26 px`。本仓库 `io_utils.py` 严格按原始浮点字节流解码，并以布尔掩码隔离 `inf / nan / ≤0` 无效值。
+- **物理场景族归并防泄漏**：识别出 Middlebury v3 15 组训练场景中隐藏的 3 对同场景变体（`Motorcycle/E`、`Piano/L`、`Playtable/P`），通过 `split_scenes_by_family` 强制归并为 **12 个独立物理场景族**：外层锁死 **10 训 + 2 验（`Shelves, Teddy`） / 3 独立场景测试（`Adirondack, Pipes, Recycle`）**，测试集在训练、早停与调参阶段全程零接触。
+
+### 3. 四代立体匹配网络演进原理（`stride=4` 修正 + 聚焦先验 + 异方差不确定度）
+统一在网络编码器与上采样头内强制断言 `feature_stride = 4`（修复参考代码 `stride=8` 误按 `4` 还原导致的尺度翻倍缺陷），配合边缘复制填充至 16 的倍数后精确裁剪回原生 `(H, W)`。四代模型递进如下：
+
+| 模型 | 参数量 | 核心结构与关键原理 |
+|---|---:|---|
+| `M1 Corr3D-Stereo` | `0.454M` | 修正 `stride=4` 后的基础 3D 相关代价体 CNN + 3D 沙漏聚合 + Smooth L1 |
+| `M2 Polar2D-UncNet` | `1.039M` | 以 LightStereo 风格 2D 沙漏替代高耗 3D 卷积；新增 **Sobel/Laplacian 聚焦梯度感知支路**与**异方差 Laplace NLL 不确定度头** |
+| `M3 Polar2D-GRU` | `1.130M` | 引入局部 5 点相关采样与 **4 步 ConvGRU 循环细化**，迭代锐化遮挡边界与弱纹理一致性 |
+| **`M4 PolarStereo-MicroNet`** | **`0.776M`** | 压缩通道的 2 步高速学生网，联合 **M3 教师高置信软标签蒸馏**与 **`0.85·DSSIM + 0.15·L1` 光度重投影自监督**，兼顾 100% 稠密输出与 `35.9 FPS` 实时吞吐 |
+
+联合训练目标为：
+$$
+\mathcal{L}_{\text{total}} = \sum_{k=1}^{K} \gamma^{K-k}\mathcal{L}_{k}(\hat{d}_k, d) + \lambda_{\text{kd}}\mathcal{L}_{\text{KD}} + \lambda_{\text{photo}}\mathcal{L}_{\text{photo}} + \lambda_{\text{s}}\mathcal{L}_{\text{smooth}}
+$$
+其中异方差 Laplace NLL 在困难像素自动输出更大尺度 $\hat{b}_i$，抑制离焦与弱纹理区梯度拉偏主干，并通过 $c(x,y)=\exp(-\alpha\hat{b}(x,y))$ 生成像素级置信度掩码用于滤除三维点云飞点；教师蒸馏权重按 $w_i=\exp(-0.35\hat{b}_i^T)$ 自适应加权。
+
+### 4. 16 维物理特征 + 8 模型智能质检门与可解释归因
+- 构建基于真实像素底图的 **`StereoQuality-Real`** 基准（225 对样本、12 个物理场景族），涵盖正常帧（含合法微扰）及 6 类物理退化异常（暗帧/欠曝、过曝饱和、严重离焦、A/B 错帧、偏振串扰、曝光失衡）。
+- 实时提取 16 维统计与几何特征（亮度/标准差/左右亮度比、Laplacian/Tenengrad 清晰度、对比度、死黑/过曝占比、ORB 匹配与内点率、极线 $Y$ 残差、SGBM 有效率、视差均值/标准差、快速 LRC 通过率），并与端到端双视图 `Quality-CNN` 统一按 `family_id` 执行 5 折 `StratifiedGroupKFold × 3 种子` 对比。
+- 通过 **Top-10 置换特征重要性、PCA/t-SNE 嵌入聚类与 `Quality-CNN` Grad-CAM 热图** 验证物理判别依据；所有插补与标准化均严格封装于 `Pipeline` 内逐折拟合。
+
+### 5. ONNX 跨平台导出与 `SingleCamPro` C++ 桥接接口
+- 将 `M4 PolarStereo-MicroNet` 连同不确定度输出头导出为动态尺寸 `polarstereo_micro.onnx`（opset 17，`3.12 MB`），数值校验最大视差误差仅 `0.00002 px`。
+- 在 `02_代码/cpp_bridge/` 中提供与课题组上位机 `SingleCamPro/StereoMatcher.h` 严格签名兼容的 `OnnxStereoMatcher` 类：支持 `configure(const DepthConfig&)` 与零侵入替换 `compute(left, right, depthColor, disp, validRatio)`，并扩展 `computeWithConfidence(...)` 输出像素级置信度图与 `QualityAlertCode` 异常告警码（待实验室 Qt/Pylon 环境编译联调）。
 
 ---
 
@@ -149,14 +191,13 @@
 ## 目录结构与快速复现
 
 ```text
-├── 00_规划/      # v2.0 融合方案与深度技术设计文档
+├── 00_规划/      # 技术方案设计与调研文档
 ├── 01_资料/      # 评分标准对照表与开源文献索引
 ├── 02_代码/      # 全量源码、权重/ONNX、日志指标、cpp_bridge、pytest 测试与启动脚本
 ├── 03_报告/      # 五章 LaTeX 源码与编译输出 PDF
-├── 04_PPT/       # 16 页 Porcelain Prism 光学杂志风汇报 PPT 与完整句式讲稿
+├── 04_PPT/       # 16 页技术与方法汇报 PPT 与完整句式讲稿
 ├── 05_视频/      # 1080p 30fps ≤3 分钟汇报视频与字幕文件
-├── 06_截图/      # 原生毛玻璃桌面端 6 张实机截图
-└── docs/assets/  # README 封面横幅、GIF 与全部 300 dpi 图表
+└── docs/assets/  # README 封面横幅与全部 300 dpi 科研图表
 ```
 
 ```bash
@@ -164,10 +205,10 @@ git clone https://github.com/Tangseng525/polarstereo-micro-ai.git
 cd polarstereo-micro-ai/02_代码
 pip install -r requirements.txt
 
-# 1. 运行单元测试（含 PFM 防缩放、12/3 零泄漏、stride-4、ONNX 一致性与 UI 冒烟）
+# 1. 运行单元测试（含 PFM 防缩放、12/3 零泄漏、stride-4、ONNX 一致性与客户端冒烟）
 pytest tests -v
 
-# 2. 一键启动 PRISM FROST 原生毛玻璃桌面工作台（无需浏览器）
+# 2. 从源码启动离线桌面推理客户端
 python src/desktop_app.py
 ```
 
@@ -177,4 +218,4 @@ python src/desktop_app.py
 
 - **角色 A · 数据工程与智能质检组**：Middlebury/ETH3D 审计与 12/3 物理场景族零泄漏划分、传统 BM/SGBM 基线、`StereoQuality-Real` 8 模型对比与可解释性分析。
 - **角色 B · 深度立体模型与评测组**：M1–M4 网络设计、`stride=4` 修正、4 步 ConvGRU、教师蒸馏与光度自监督、ONNX 导出及 E1–E6 全量评测图表。
-- **角色 C · 桌面软件与交付整合组**：`PRISM FROST` 原生毛玻璃工作台、`SingleCamPro` C++ ONNX 桥接接口、LaTeX 五章报告、16 页 PPT 与 ≤3 分钟汇报视频。
+- **角色 C · 工程部署与交付整合组**：`SingleCamPro` C++ ONNX 桥接接口、Windows 免安装离线推理客户端封装、LaTeX 五章技术报告、16 页 PPT 与 ≤3 分钟汇报视频。

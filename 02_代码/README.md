@@ -12,13 +12,13 @@
 │   ├── train_stereo.py          # AMP FP16 训练、随机 Patch 光学增强、教师蒸馏、光度 SSIM 自监督
 │   ├── eval_suite.py            # E1–E6 全量评测、ONNX opset-17 导出与数值/吞吐验证
 │   ├── make_figures.py          # 10 张 300 dpi 杂志级科研图表动态生成
-│   ├── studio_theme.py          # PRISM FROST 光学毛玻璃 UI 组件库与纯 NumPy 60 FPS 3D 点云视窗
-│   ├── desktop_app.py           # 原生 PyQt5 桌面工作台（4 大交互页）
-│   ├── capture_ui_shots.py      # 实机 UI 截图与 3D 旋转 GIF 自动采集
+│   ├── studio_theme.py          # 桌面端自定义绘图组件与纯 NumPy 3D 点云渲染引擎
+│   ├── desktop_app.py           # 离线桌面推理客户端（4 大功能模块）
+│   ├── capture_ui_shots.py      # 客户端运行结果与 3D 旋转 GIF 自动采集
 │   ├── report_template.tex      # 五章 LaTeX 学术报告模板
 │   ├── build_report_latex.py    # 动态填数并双遍 xelatex 编译 PDF
-│   ├── make_ppt_assets.py       # Porcelain Prism 6 套艺术背景与 README 横幅
-│   ├── build_ppt.py             # 16 页高品位汇报 PPT 动态生成
+│   ├── make_ppt_assets.py       # 汇报背景图与 GitHub README 封面横幅生成
+│   ├── build_ppt.py             # 16 页技术与方法汇报 PPT 动态生成
 │   ├── build_video.py           # 1080p 30fps ≤3 分钟汇报视频合成（edge-tts + 硬字幕）
 │   └── audit_and_package.py     # 隐私安全阻断扫描与提交四件套打包
 ├── cpp_bridge/                  # 兼容 SingleCamPro/StereoMatcher.h 签名的 C++ ONNX 桥接接口
@@ -52,7 +52,7 @@ python src/train_stereo.py --model m4_micro --epochs 60 --teacher outputs/models
 python src/eval_suite.py
 python src/make_figures.py
 
-# 6. 单元测试与原生毛玻璃桌面工作台
+# 6. 单元测试与离线桌面推理客户端
 pytest tests -v
 python src/desktop_app.py
 ```

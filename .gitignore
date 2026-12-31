@@ -15,6 +15,7 @@ __pycache__/
 # Intermediate temporary build artifacts & LaTeX aux
 02_代码/outputs/_video_tmp/
 02_代码/outputs/_pdf_preview/
+02_代码/outputs/_build_release/
 02_代码/outputs/sgbm_baseline/
 02_代码/outputs/predictions/
 02_代码/outputs/ui_*.png

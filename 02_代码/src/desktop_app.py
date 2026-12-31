@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PolarStereo-Micro Studio —— 偏振光学毛玻璃原生桌面工作台（PyQt5 纯本地离线运行）。
+"""PolarStereo-Micro Studio —— 液晶偏振单光路 3D 显微立体感知与智能质检桌面端（纯本地离线运行）。
 
 四大核心功能页：
 1. 智能质检与实时立体推理台：AI 质检状态灯 + 7 类故障诊断光谱条 + 实时延迟/FPS 弧形表盘 + 2×2 高清光学视窗
@@ -19,7 +19,10 @@ from typing import Dict, Optional, Tuple
 import cv2
 import joblib
 import numpy as np
-import torch
+try:
+    import torch
+except ImportError:
+    torch = None  # type: ignore[assignment]
 from PyQt5.QtCore import QProcess, Qt
 from PyQt5.QtGui import QColor, QFont, QIcon, QPixmap
 from PyQt5.QtWidgets import (
@@ -39,15 +42,23 @@ from PyQt5.QtWidgets import (
 )
 
 SRC = Path(__file__).resolve().parent
-CODE_ROOT = SRC.parent
-PROJECT_ROOT = CODE_ROOT.parent
+if getattr(sys, "frozen", False):
+    CODE_ROOT = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    PROJECT_ROOT = Path(sys.executable).resolve().parent
+else:
+    CODE_ROOT = SRC.parent
+    PROJECT_ROOT = CODE_ROOT.parent
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from frame_quality import CLASS_NAMES, CLASS_NAMES_CN, FEATURE_COLS, extract_pair_features  # noqa: E402
 from io_utils import colorize_disparity, imread_unicode, parse_calibration, read_disparity_gt  # noqa: E402
 from sgbm_baseline import compute_bm, compute_sgbm_default, compute_sgbm_filtered  # noqa: E402
-from stereo_models import build_model, infer_padded  # noqa: E402
+try:
+    from stereo_models import build_model, infer_padded  # noqa: E402
+except ImportError:
+    build_model = None  # type: ignore[assignment]
+    infer_padded = None  # type: ignore[assignment]
 from studio_theme import (  # noqa: E402
     AMBER,
     CRIMSON,
@@ -94,9 +105,9 @@ class StereoBackend:
     """统一管理质检门、四代深度学习模型与 ONNX Runtime 会话。"""
 
     def __init__(self) -> None:
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if torch is not None else None
         self.quality_bundle = None
-        self.torch_models: Dict[str, torch.nn.Module] = {}
+        self.torch_models: Dict[str, object] = {}
         self.onnx_sess = None
         self.onnx_provider = "CPU"
         self._load_all()
@@ -106,18 +117,19 @@ class StereoBackend:
         if qg_path.exists():
             self.quality_bundle = joblib.load(qg_path)
 
-        for key, arch, fname in [
-            ("M1 Corr3D-Stereo", "m1_corr3d", "m1_corr3d_s42.pt"),
-            ("M2 Polar2D-UncNet", "m2_unc2d", "m2_unc2d_s42.pt"),
-            ("M3 Polar2D-GRU (4-Iter)", "m3_gru", "m3_gru_s42.pt"),
-            ("M4 PolarStereo-MicroNet", "m4_micro", "m4_micro_s42.pt"),
-        ]:
-            p = OUT_MODELS / fname
-            if p.exists():
-                m = build_model(arch, max_disp=128).to(self.device)
-                m.load_state_dict(torch.load(p, map_location=self.device, weights_only=True))
-                m.eval()
-                self.torch_models[key] = m
+        if torch is not None and build_model is not None and self.device is not None:
+            for key, arch, fname in [
+                ("M1 Corr3D-Stereo", "m1_corr3d", "m1_corr3d_s42.pt"),
+                ("M2 Polar2D-UncNet", "m2_unc2d", "m2_unc2d_s42.pt"),
+                ("M3 Polar2D-GRU (4-Iter)", "m3_gru", "m3_gru_s42.pt"),
+                ("M4 PolarStereo-MicroNet", "m4_micro", "m4_micro_s42.pt"),
+            ]:
+                p = OUT_MODELS / fname
+                if p.exists():
+                    m = build_model(arch, max_disp=128).to(self.device)
+                    m.load_state_dict(torch.load(p, map_location=self.device, weights_only=True))
+                    m.eval()
+                    self.torch_models[key] = m
 
         onnx_p = OUT_MODELS / "polarstereo_micro.onnx"
         if onnx_p.exists():
@@ -176,7 +188,7 @@ class StereoBackend:
             d = disp_o[0, 0, :h, :w].astype(np.float32)
             u = unc_o[0, 0, :h, :w].astype(np.float32)
             c = np.exp(-np.clip(u * 0.45, 0.0, 5.0)).astype(np.float32)
-        elif engine_name in self.torch_models:
+        elif engine_name in self.torch_models and torch is not None and infer_padded is not None and self.device is not None:
             net = self.torch_models[engine_name]
             l_rgb = cv2.cvtColor(left_bgr, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
             r_rgb = cv2.cvtColor(right_bgr, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
@@ -259,7 +271,7 @@ class PolarStereoStudio(QMainWindow):
         title_col = QVBoxLayout()
         title_col.setSpacing(1)
         title_col.addWidget(_label("PolarStereo-Micro Studio", 17, INK, bold=True))
-        title_col.addWidget(_label("PRISM FROST · 液晶偏振单光路 3D 显微立体感知与智能质检台", 10, INK3))
+        title_col.addWidget(_label("液晶偏振单光路 3D 显微立体感知与智能质检系统", 10, INK3))
         lay.addLayout(title_col)
         lay.addStretch(1)
 
@@ -273,7 +285,7 @@ class PolarStereoStudio(QMainWindow):
         lay.addWidget(self.nav)
         lay.addStretch(1)
 
-        dev_txt = "CUDA · RTX" if self.backend.device.type == "cuda" else "CPU"
+        dev_txt = "CUDA · RTX" if (self.backend.device is not None and self.backend.device.type == "cuda") else "ONNX Offline"
         pill = FrostedGlassCard(accent=VIOLET, radius=11, alpha_body=135)
         pl = QHBoxLayout(pill)
         pl.setContentsMargins(12, 5, 12, 5)
@@ -319,11 +331,11 @@ class PolarStereoStudio(QMainWindow):
         self.cb_engine = QComboBox()
         engines = self.backend.available_engines()
         self.cb_engine.addItems(engines)
-        # 默认选中 M4 PolarStereo-MicroNet（如已加载）
-        for i, e in enumerate(engines):
-            if "M4 PolarStereo" in e:
-                self.cb_engine.setCurrentIndex(i)
-                break
+        # 默认优先选中 M4 PolarStereo-MicroNet，其次选中 M4 ONNX
+        preferred = next((i for i, e in enumerate(engines) if "M4 PolarStereo" in e), None)
+        if preferred is None:
+            preferred = next((i for i, e in enumerate(engines) if "M4 ONNX" in e), 0)
+        self.cb_engine.setCurrentIndex(preferred)
         self.cb_engine.currentTextChanged.connect(lambda _: self.run_tab1_inference())
         cl.addWidget(self.cb_engine)
 
@@ -794,7 +806,14 @@ class PolarStereoStudio(QMainWindow):
 
         qr = self.backend.assess_quality(l_u8, r_u8)
         sgbm_d = compute_sgbm_default(cv2.cvtColor(l_u8, cv2.COLOR_BGR2GRAY), cv2.cvtColor(r_u8, cv2.COLOR_BGR2GRAY), num_disp=128)
-        ai_key = next((k for k in self.backend.torch_models if "M4" in k), list(self.backend.torch_models.keys())[0] if self.backend.torch_models else "SGBM-Default")
+        ai_key = next((k for k in self.backend.torch_models if "M4" in k), None)
+        if ai_key is None:
+            if self.backend.onnx_sess is not None:
+                ai_key = f"M4 ONNX ({self.backend.onnx_provider})"
+            elif self.backend.torch_models:
+                ai_key = list(self.backend.torch_models.keys())[0]
+            else:
+                ai_key = "SGBM-Default"
         ai_d, ai_c, _ = self.backend.infer_stereo(ai_key, l_u8, r_u8, num_disp=128)
 
         vmax = float(np.percentile(ai_d[np.isfinite(ai_d)], 99)) if np.any(np.isfinite(ai_d)) else 64.0
@@ -820,6 +839,9 @@ class PolarStereoStudio(QMainWindow):
             self.fig_label.setPixmap(scaled)
 
     def _trigger_regen_figs(self) -> None:
+        if getattr(sys, "frozen", False):
+            self.log_box.append("\n[提示] 离线发布版已内置预渲染 E1–E6 科研图表；如需重新生成，请克隆源码仓库执行 make_figures.py。")
+            return
         if self.proc is not None and self.proc.state() != QProcess.NotRunning:
             return
         self.log_box.append("\n[运行] 正在重新渲染 E1–E6 全部科研图表...")
