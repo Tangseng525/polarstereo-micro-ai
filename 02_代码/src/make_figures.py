@@ -718,7 +718,7 @@ def make_fig10_real_micro(real_micro_dir: Path, preds_dir: Path, metrics_dir: Pa
     ax_ssim.set_title("feather_01 无监督重投影自洽性", fontsize=10.0, fontweight="bold", color=C_NAVY, pad=6)
     ax_ssim.grid(axis="y", linestyle=":", alpha=0.8)
 
-    fig.suptitle("E6 真实 LCPG 显微实拍对零样本迁移与实时吞吐压测（无真值诚实口径）", fontsize=13.0, fontweight="bold", color=C_NAVY, y=0.985)
+    fig.suptitle("E6 真实 LCPG 显微实拍零样本测试与吞吐对比", fontsize=13.0, fontweight="bold", color=C_NAVY, y=0.985)
     _save(fig, out_dir, doc_dir, "fig10_e6_real_micro_transfer.png")
 
 
