@@ -1,0 +1,187 @@
+{
+  "test_scenes": [
+    "Adirondack",
+    "Pipes",
+    "Recycle"
+  ],
+  "table": [
+    {
+      "model": "StereoBM",
+      "family": "Traditional",
+      "params_m": 0.0,
+      "epe_all": 1.892,
+      "epe_nocc": 1.265,
+      "bad1_all": 12.82,
+      "bad2_all": 9.28,
+      "bad3_all": 8.09,
+      "d1_all": 8.08,
+      "coverage_pct": 61.6,
+      "latency_ms": 13.16,
+      "fps_pairs": 76.0,
+      "peak_vram_mb": 0.0,
+      "ause": null
+    },
+    {
+      "model": "StereoSGBM-Default",
+      "family": "Traditional",
+      "params_m": 0.0,
+      "epe_all": 1.519,
+      "epe_nocc": 0.96,
+      "bad1_all": 12.31,
+      "bad2_all": 8.63,
+      "bad3_all": 7.54,
+      "d1_all": 7.54,
+      "coverage_pct": 75.2,
+      "latency_ms": 155.51,
+      "fps_pairs": 6.4,
+      "peak_vram_mb": 0.0,
+      "ause": null
+    },
+    {
+      "model": "StereoSGBM-Filtered",
+      "family": "Traditional",
+      "params_m": 0.0,
+      "epe_all": 0.994,
+      "epe_nocc": 0.714,
+      "bad1_all": 9.42,
+      "bad2_all": 5.99,
+      "bad3_all": 5.02,
+      "d1_all": 5.02,
+      "coverage_pct": 58.8,
+      "latency_ms": 79.64,
+      "fps_pairs": 12.6,
+      "peak_vram_mb": 0.0,
+      "ause": null
+    },
+    {
+      "model": "M1 Corr3D-Stereo",
+      "family": "Deep Stereo",
+      "params_m": 0.454,
+      "epe_all": 3.304,
+      "epe_nocc": 2.441,
+      "bad1_all": 38.74,
+      "bad2_all": 26.82,
+      "bad3_all": 22.12,
+      "d1_all": 22.11,
+      "coverage_pct": 100.0,
+      "latency_ms": 16.78,
+      "latency_p95_ms": 19.39,
+      "fps_pairs": 59.6,
+      "latency_q_ms": 19.18,
+      "fps_q_pairs": 52.1,
+      "peak_vram_mb": 69.6,
+      "ause": 0.2469
+    },
+    {
+      "model": "M2 Polar2D-UncNet",
+      "family": "Deep Stereo",
+      "params_m": 1.039,
+      "epe_all": 4.418,
+      "epe_nocc": 3.746,
+      "bad1_all": 65.83,
+      "bad2_all": 44.95,
+      "bad3_all": 33.81,
+      "d1_all": 33.8,
+      "coverage_pct": 100.0,
+      "latency_ms": 22.44,
+      "latency_p95_ms": 26.68,
+      "fps_pairs": 44.6,
+      "latency_q_ms": 22.91,
+      "fps_q_pairs": 43.7,
+      "peak_vram_mb": 94.0,
+      "ause": 0.4089
+    },
+    {
+      "model": "M3 Polar2D-GRU",
+      "family": "Deep Stereo",
+      "params_m": 1.13,
+      "epe_all": 4.343,
+      "epe_nocc": 3.755,
+      "bad1_all": 56.66,
+      "bad2_all": 40.25,
+      "bad3_all": 32.39,
+      "d1_all": 32.36,
+      "coverage_pct": 100.0,
+      "latency_ms": 33.64,
+      "latency_p95_ms": 41.69,
+      "fps_pairs": 29.7,
+      "latency_q_ms": 33.6,
+      "fps_q_pairs": 29.8,
+      "peak_vram_mb": 93.4,
+      "ause": 0.2198
+    },
+    {
+      "model": "M4 PolarStereo-MicroNet",
+      "family": "Deep Stereo",
+      "params_m": 0.776,
+      "epe_all": 4.859,
+      "epe_nocc": 4.269,
+      "bad1_all": 68.36,
+      "bad2_all": 48.95,
+      "bad3_all": 38.95,
+      "d1_all": 38.93,
+      "coverage_pct": 100.0,
+      "latency_ms": 27.85,
+      "latency_p95_ms": 31.2,
+      "fps_pairs": 35.9,
+      "latency_q_ms": 27.85,
+      "fps_q_pairs": 35.9,
+      "peak_vram_mb": 88.7,
+      "ause": 0.5518
+    },
+    {
+      "model": "M4 ONNX (CPU)",
+      "family": "ONNX Runtime",
+      "params_m": 0.776,
+      "epe_all": 4.859,
+      "epe_nocc": 4.269,
+      "bad1_all": 68.36,
+      "bad2_all": 48.95,
+      "bad3_all": 38.95,
+      "d1_all": 38.93,
+      "coverage_pct": 100.0,
+      "latency_ms": 111.89,
+      "fps_pairs": 8.9,
+      "peak_vram_mb": 0.0,
+      "ause": 0.5518
+    }
+  ],
+  "onnx_export": {
+    "onnx_path": "D:\\大二上课程\\人工智能导论\\大作业（新）\\02_代码\\outputs\\models\\polarstereo_micro.onnx",
+    "onnx_size_mb": 3.12,
+    "opset": 17,
+    "available_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "active_provider": "CPUExecutionProvider",
+    "max_abs_diff_disp": 2.3e-05,
+    "max_abs_diff_unc": 2.5e-05,
+    "bench_384x512_ms": 111.89,
+    "bench_384x512_fps": 8.9,
+    "cpu_384x512_ms": 114.11,
+    "cpu_384x512_fps": 8.8
+  },
+  "multiseed_stability": {
+    "m3_gru": {
+      "n_seeds": 3,
+      "epe_list": [
+        4.343,
+        4.741,
+        4.542
+      ],
+      "mean": 4.542,
+      "std": 0.163
+    },
+    "m4_micro": {
+      "n_seeds": 3,
+      "epe_list": [
+        4.859,
+        4.266,
+        4.95
+      ],
+      "mean": 4.692,
+      "std": 0.304
+    }
+  }
+}

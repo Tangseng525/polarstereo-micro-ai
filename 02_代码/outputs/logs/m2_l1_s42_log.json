@@ -1,0 +1,364 @@
+{
+  "tag": "m2_l1_s42",
+  "model_name": "m2_l1",
+  "seed": 42,
+  "params": 1037937,
+  "epochs": 50,
+  "elapsed_sec": 104.8,
+  "best_val_epe_all": 2.7654,
+  "best_val_epe_nocc": 2.6229,
+  "best_val_bad3_all": 33.88,
+  "checkpoint": "D:\\大二上课程\\人工智能导论\\大作业（新）\\02_代码\\outputs\\models\\m2_l1_s42.pt",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 23.7765,
+      "val_epe_all": 23.8943,
+      "val_epe_nocc": 23.7701,
+      "val_bad3_all": 98.0
+    },
+    {
+      "epoch": 2,
+      "train_loss": 16.9314,
+      "val_epe_all": 15.4496,
+      "val_epe_nocc": 15.3522,
+      "val_bad3_all": 86.6
+    },
+    {
+      "epoch": 3,
+      "train_loss": 11.2509,
+      "val_epe_all": 9.4047,
+      "val_epe_nocc": 9.2478,
+      "val_bad3_all": 80.6
+    },
+    {
+      "epoch": 4,
+      "train_loss": 9.1405,
+      "val_epe_all": 7.3761,
+      "val_epe_nocc": 7.332,
+      "val_bad3_all": 69.84
+    },
+    {
+      "epoch": 5,
+      "train_loss": 9.2043,
+      "val_epe_all": 10.3726,
+      "val_epe_nocc": 10.2765,
+      "val_bad3_all": 71.8
+    },
+    {
+      "epoch": 6,
+      "train_loss": 8.3196,
+      "val_epe_all": 6.385,
+      "val_epe_nocc": 5.7688,
+      "val_bad3_all": 61.06
+    },
+    {
+      "epoch": 7,
+      "train_loss": 7.544,
+      "val_epe_all": 5.5265,
+      "val_epe_nocc": 5.4611,
+      "val_bad3_all": 61.61
+    },
+    {
+      "epoch": 8,
+      "train_loss": 6.7429,
+      "val_epe_all": 5.4606,
+      "val_epe_nocc": 5.1602,
+      "val_bad3_all": 54.54
+    },
+    {
+      "epoch": 9,
+      "train_loss": 7.3252,
+      "val_epe_all": 4.8292,
+      "val_epe_nocc": 4.6481,
+      "val_bad3_all": 49.51
+    },
+    {
+      "epoch": 10,
+      "train_loss": 7.1216,
+      "val_epe_all": 4.7969,
+      "val_epe_nocc": 4.7773,
+      "val_bad3_all": 54.86
+    },
+    {
+      "epoch": 11,
+      "train_loss": 5.5848,
+      "val_epe_all": 4.775,
+      "val_epe_nocc": 4.63,
+      "val_bad3_all": 47.82
+    },
+    {
+      "epoch": 12,
+      "train_loss": 5.2927,
+      "val_epe_all": 5.0141,
+      "val_epe_nocc": 4.7928,
+      "val_bad3_all": 44.06
+    },
+    {
+      "epoch": 13,
+      "train_loss": 5.501,
+      "val_epe_all": 5.4192,
+      "val_epe_nocc": 5.3706,
+      "val_bad3_all": 46.78
+    },
+    {
+      "epoch": 14,
+      "train_loss": 5.3987,
+      "val_epe_all": 3.5145,
+      "val_epe_nocc": 3.3439,
+      "val_bad3_all": 45.25
+    },
+    {
+      "epoch": 15,
+      "train_loss": 4.8037,
+      "val_epe_all": 3.1438,
+      "val_epe_nocc": 2.8447,
+      "val_bad3_all": 35.88
+    },
+    {
+      "epoch": 16,
+      "train_loss": 4.3272,
+      "val_epe_all": 3.4968,
+      "val_epe_nocc": 3.2899,
+      "val_bad3_all": 40.47
+    },
+    {
+      "epoch": 17,
+      "train_loss": 4.5315,
+      "val_epe_all": 3.5268,
+      "val_epe_nocc": 3.4313,
+      "val_bad3_all": 43.62
+    },
+    {
+      "epoch": 18,
+      "train_loss": 4.861,
+      "val_epe_all": 4.1513,
+      "val_epe_nocc": 3.9678,
+      "val_bad3_all": 45.8
+    },
+    {
+      "epoch": 19,
+      "train_loss": 4.5128,
+      "val_epe_all": 3.5572,
+      "val_epe_nocc": 3.4765,
+      "val_bad3_all": 38.86
+    },
+    {
+      "epoch": 20,
+      "train_loss": 4.0089,
+      "val_epe_all": 4.4219,
+      "val_epe_nocc": 4.3247,
+      "val_bad3_all": 45.07
+    },
+    {
+      "epoch": 21,
+      "train_loss": 3.9954,
+      "val_epe_all": 4.4653,
+      "val_epe_nocc": 4.463,
+      "val_bad3_all": 44.87
+    },
+    {
+      "epoch": 22,
+      "train_loss": 3.856,
+      "val_epe_all": 3.6111,
+      "val_epe_nocc": 3.4974,
+      "val_bad3_all": 38.83
+    },
+    {
+      "epoch": 23,
+      "train_loss": 3.7895,
+      "val_epe_all": 3.6278,
+      "val_epe_nocc": 3.5068,
+      "val_bad3_all": 34.16
+    },
+    {
+      "epoch": 24,
+      "train_loss": 3.5187,
+      "val_epe_all": 3.9408,
+      "val_epe_nocc": 3.7946,
+      "val_bad3_all": 43.36
+    },
+    {
+      "epoch": 25,
+      "train_loss": 3.1055,
+      "val_epe_all": 3.633,
+      "val_epe_nocc": 3.4924,
+      "val_bad3_all": 35.2
+    },
+    {
+      "epoch": 26,
+      "train_loss": 4.0476,
+      "val_epe_all": 4.2534,
+      "val_epe_nocc": 4.0952,
+      "val_bad3_all": 35.95
+    },
+    {
+      "epoch": 27,
+      "train_loss": 3.482,
+      "val_epe_all": 4.576,
+      "val_epe_nocc": 4.4798,
+      "val_bad3_all": 34.24
+    },
+    {
+      "epoch": 28,
+      "train_loss": 2.9151,
+      "val_epe_all": 4.0778,
+      "val_epe_nocc": 3.9863,
+      "val_bad3_all": 33.49
+    },
+    {
+      "epoch": 29,
+      "train_loss": 3.3865,
+      "val_epe_all": 3.4118,
+      "val_epe_nocc": 3.2531,
+      "val_bad3_all": 33.74
+    },
+    {
+      "epoch": 30,
+      "train_loss": 2.7291,
+      "val_epe_all": 3.1264,
+      "val_epe_nocc": 2.9693,
+      "val_bad3_all": 32.6
+    },
+    {
+      "epoch": 31,
+      "train_loss": 2.9011,
+      "val_epe_all": 2.7654,
+      "val_epe_nocc": 2.6229,
+      "val_bad3_all": 33.88
+    },
+    {
+      "epoch": 32,
+      "train_loss": 2.6345,
+      "val_epe_all": 3.1028,
+      "val_epe_nocc": 2.951,
+      "val_bad3_all": 32.45
+    },
+    {
+      "epoch": 33,
+      "train_loss": 2.5324,
+      "val_epe_all": 2.8248,
+      "val_epe_nocc": 2.6714,
+      "val_bad3_all": 31.61
+    },
+    {
+      "epoch": 34,
+      "train_loss": 2.452,
+      "val_epe_all": 2.9432,
+      "val_epe_nocc": 2.7837,
+      "val_bad3_all": 33.07
+    },
+    {
+      "epoch": 35,
+      "train_loss": 2.4792,
+      "val_epe_all": 2.9223,
+      "val_epe_nocc": 2.7473,
+      "val_bad3_all": 31.39
+    },
+    {
+      "epoch": 36,
+      "train_loss": 2.7705,
+      "val_epe_all": 3.1543,
+      "val_epe_nocc": 3.0281,
+      "val_bad3_all": 35.62
+    },
+    {
+      "epoch": 37,
+      "train_loss": 2.5336,
+      "val_epe_all": 3.0171,
+      "val_epe_nocc": 2.8133,
+      "val_bad3_all": 31.76
+    },
+    {
+      "epoch": 38,
+      "train_loss": 2.6823,
+      "val_epe_all": 2.8966,
+      "val_epe_nocc": 2.7483,
+      "val_bad3_all": 31.6
+    },
+    {
+      "epoch": 39,
+      "train_loss": 2.6211,
+      "val_epe_all": 3.0438,
+      "val_epe_nocc": 2.871,
+      "val_bad3_all": 32.5
+    },
+    {
+      "epoch": 40,
+      "train_loss": 2.5271,
+      "val_epe_all": 2.8413,
+      "val_epe_nocc": 2.6589,
+      "val_bad3_all": 33.27
+    },
+    {
+      "epoch": 41,
+      "train_loss": 2.2966,
+      "val_epe_all": 2.9877,
+      "val_epe_nocc": 2.8368,
+      "val_bad3_all": 33.72
+    },
+    {
+      "epoch": 42,
+      "train_loss": 2.3618,
+      "val_epe_all": 2.9579,
+      "val_epe_nocc": 2.784,
+      "val_bad3_all": 33.24
+    },
+    {
+      "epoch": 43,
+      "train_loss": 2.3988,
+      "val_epe_all": 2.8974,
+      "val_epe_nocc": 2.7353,
+      "val_bad3_all": 32.23
+    },
+    {
+      "epoch": 44,
+      "train_loss": 2.1772,
+      "val_epe_all": 3.0889,
+      "val_epe_nocc": 2.946,
+      "val_bad3_all": 33.1
+    },
+    {
+      "epoch": 45,
+      "train_loss": 2.1723,
+      "val_epe_all": 2.9451,
+      "val_epe_nocc": 2.776,
+      "val_bad3_all": 32.05
+    },
+    {
+      "epoch": 46,
+      "train_loss": 2.064,
+      "val_epe_all": 3.0703,
+      "val_epe_nocc": 2.9234,
+      "val_bad3_all": 32.06
+    },
+    {
+      "epoch": 47,
+      "train_loss": 2.1911,
+      "val_epe_all": 2.9499,
+      "val_epe_nocc": 2.79,
+      "val_bad3_all": 32.49
+    },
+    {
+      "epoch": 48,
+      "train_loss": 1.9128,
+      "val_epe_all": 3.1534,
+      "val_epe_nocc": 3.0207,
+      "val_bad3_all": 32.97
+    },
+    {
+      "epoch": 49,
+      "train_loss": 2.1393,
+      "val_epe_all": 2.9223,
+      "val_epe_nocc": 2.7685,
+      "val_bad3_all": 32.51
+    },
+    {
+      "epoch": 50,
+      "train_loss": 2.3896,
+      "val_epe_all": 2.9558,
+      "val_epe_nocc": 2.8077,
+      "val_bad3_all": 32.02
+    }
+  ]
+}

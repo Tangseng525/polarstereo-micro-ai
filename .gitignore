@@ -1,0 +1,33 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Large raw datasets & archives (reproducible via README instructions)
+02_代码/data/middlebury_v3/
+02_代码/data/eth3d/
+02_代码/data/real_micro/
+*.7z
+*.zip
+
+# Intermediate temporary build artifacts & LaTeX aux
+02_代码/outputs/_video_tmp/
+02_代码/outputs/_pdf_preview/
+02_代码/outputs/sgbm_baseline/
+02_代码/outputs/predictions/
+02_代码/outputs/ui_*.png
+02_代码/outputs/metrics/gradcam_sample_*.npy
+02_代码/outputs/metrics/quality_thumbs_*.npy
+03_报告/*.aux
+03_报告/*.log
+03_报告/*.out
+03_报告/*.toc
+03_报告/*.synctex.gz
+
+# Heavy duplicate submission zip (individual deliverables remain organized)
+提交/02_完整代码_PolarStereo-Micro.zip
+提交/*.pdf
+提交/*.pptx
+提交/*.mp4
