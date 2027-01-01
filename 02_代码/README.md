@@ -1,32 +1,31 @@
-# PolarStereo-Micro AI 核心代码与复现指南
+# PolarStereo-Micro 核心代码与复现指南
+
+精简双模块方案：**最小 CNN 帧质量分类（`MinimalQualityCNN`） + SGBM 双目立体匹配 + 三态联合质量门控**。
 
 ## 目录结构
 
 ```text
 02_代码/
 ├── src/
-│   ├── io_utils.py              # PFM 无损解码（修复 scale=-1/255 陷阱）、12/3 物理场景族零泄漏划分
-│   ├── sgbm_baseline.py         # StereoBM / StereoSGBM-Default / StereoSGBM-Filtered 基线
-│   ├── frame_quality.py         # StereoQuality-Real 225 对构建、16 维特征、8 模型质检 + Grad-CAM + PCA/t-SNE
-│   ├── stereo_models.py         # M1 Corr3D / M2 Polar2D-UncNet / M3 Polar2D-GRU / M4 PolarStereo-MicroNet
-│   ├── train_stereo.py          # AMP FP16 训练、随机 Patch 光学增强、教师蒸馏、光度 SSIM 自监督
-│   ├── eval_suite.py            # E1–E6 全量评测、ONNX opset-17 导出与数值/吞吐验证
-│   ├── make_figures.py          # 10 张 300 dpi 杂志级科研图表动态生成
-│   ├── studio_theme.py          # 桌面端自定义绘图组件与纯 NumPy 3D 点云渲染引擎
-│   ├── desktop_app.py           # 离线桌面推理客户端（4 大功能模块）
-│   ├── capture_ui_shots.py      # 客户端运行结果与 3D 旋转 GIF 自动采集
-│   ├── report_template.tex      # 五章 LaTeX 学术报告模板
+│   ├── io_utils.py              # PFM 无损解码（修复 scale=-1/255）、12 物理场景族零泄漏划分、评估与可视化
+│   ├── stereo_matching_demo.py  # SGBM HH4 默认配置、可选 LRC+3×3 中值滤波、针孔深度换算与 15 景评测
+│   ├── minimal_quality_cnn.py   # MinimalQualityCNN（24,305 参数）、5 折分组 CV、融合 NumPy 权重导出
+│   ├── joint_pipeline.py        # 三态联合质量门控管道串联与端到端评估
+│   ├── make_figures.py          # 动态生成 6 张 300 dpi 科研图表并同步至 docs/assets/figures/
+│   ├── studio_theme.py          # 离线桌面端界面组件
+│   ├── desktop_app.py           # 3 页离线桌面端（支持免 PyTorch 融合 NumPy 后端）
+│   ├── capture_ui_shots.py      # 自动采集桌面端运行与告警截图
+│   ├── report_template.tex      # 五章精简 LaTeX 学术报告模板
 │   ├── build_report_latex.py    # 动态填数并双遍 xelatex 编译 PDF
-│   ├── make_ppt_assets.py       # 汇报背景图与 GitHub README 封面横幅生成
-│   ├── build_ppt.py             # 16 页技术与方法汇报 PPT 动态生成
+│   ├── make_ppt_assets.py       # 汇报背景与 README 封面横幅生成
+│   ├── build_ppt.py             # 12 页精简技术汇报 PPT 动态生成
 │   ├── build_video.py           # 1080p 30fps ≤3 分钟汇报视频合成（edge-tts + 硬字幕）
-│   └── audit_and_package.py     # 隐私安全阻断扫描与提交四件套打包
-├── cpp_bridge/                  # 兼容 SingleCamPro/StereoMatcher.h 签名的 C++ ONNX 桥接接口
+│   └── audit_and_package.py     # 代码 zip 打包与全仓库隐私零泄露阻断扫描
 ├── data/sample_preview/         # 轻量化示例实拍显微预览图（612×512）
-├── outputs/                     # 模型权重/ONNX、真实 JSON/CSV 指标、训练日志与 10 张图表
-├── tests/                       # pytest 自动化单元测试
+├── outputs/                     # 模型权重（.pt/.npz）、真实 JSON/CSV 指标与 6 张图表
+├── tests/                       # pytest 自动化单元测试（6 项）
 ├── requirements.txt
-└── 启动工作台.bat                # Windows 一键启动原生桌面端
+└── 启动工作台.bat                # Windows 一键启动离线桌面端
 ```
 
 ## 快速复现命令
@@ -35,29 +34,24 @@
 # 1. 安装依赖（推荐 D 盘独立环境）
 pip install -r requirements.txt
 
-# 2. 传统基线（需提前放置 Middlebury v3 MiddEval3 至 data/middlebury_v3/）
-python src/sgbm_baseline.py --root data/middlebury_v3/MiddEval3 --subset trainingQ --split test --save-depth
+# 2. 模块一：SGBM 基准评测（15 景 Middlebury v3）与单对推理
+python src/stereo_matching_demo.py --benchmark
+python src/stereo_matching_demo.py --left im0.png --right im1.png --calib calib.txt --lrc
 
-# 3. 智能质检 8 模型 5 折分组交叉验证（含 demo CSV 兼容入口）
-python src/frame_quality.py --rebuild
-python src/frame_quality.py --make-demo
+# 3. 模块二：MinimalQualityCNN 5 折分组 CV 训练与融合 NumPy 导出
+python src/minimal_quality_cnn.py --train
+python src/minimal_quality_cnn.py --left im0.png --right im1.png
 
-# 4. 四代深度视差网络训练（RTX 5070 AMP FP16）
-python src/train_stereo.py --model m1_corr3d --epochs 50 --seed 42
-python src/train_stereo.py --model m2_unc2d --epochs 50 --seed 42
-python src/train_stereo.py --model m3_gru --epochs 60 --seed 42
-python src/train_stereo.py --model m4_micro --epochs 60 --teacher outputs/models/m3_gru_s42.pt --seed 42
-
-# 5. 全量 E1–E6 评测、ONNX 导出与图表渲染
-python src/eval_suite.py
+# 4. 联合质量门控端到端评估与图表生成
+python src/joint_pipeline.py --eval
 python src/make_figures.py
 
-# 6. 单元测试与离线桌面推理客户端
+# 5. 单元测试与离线桌面端
 pytest tests -v
 python src/desktop_app.py
 ```
 
-## 随机种子与复现说明
+## 说明
 
-- 主对比实验固定随机种子 `42`，稳定性与交叉验证复跑种子 `42 / 2025 / 2026`。
-- 公开基准数据集请自 [Middlebury Stereo](https://vision.middlebury.edu/stereo/data/) 与 [ETH3D](https://www.eth3d.net/datasets) 官方入口下载并置于 `data/`。
+- 主实验固定随机种子 `42`，交叉验证复跑种子 `42 / 2025 / 2026`。
+- 公开数据集 Middlebury v3 请从官方站点 [Middlebury Stereo](https://vision.middlebury.edu/stereo/data/) 下载并放置于 `data/middlebury_v3/`。

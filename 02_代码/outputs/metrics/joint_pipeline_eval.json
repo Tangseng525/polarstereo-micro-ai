@@ -1,0 +1,262 @@
+{
+  "backend": "PyTorch (MinimalQualityCNN)",
+  "quality_threshold": 0.5,
+  "min_valid_ratio": 0.25,
+  "threshold_note": "quality_threshold 来自合成数据集 5 折分组验证集，min_valid_ratio 为课程演示经验初值；均非真实显微标定最优值。",
+  "test_summary": {
+    "normal_accepted": 3,
+    "normal_total": 3,
+    "abnormal_rejected": 17,
+    "abnormal_total": 18
+  },
+  "middlebury_test_cases": [
+    {
+      "scene_id": "Adirondack",
+      "condition": "normal",
+      "condition_cn": "正常可用",
+      "cnn_probability": 0.0859,
+      "sgbm_valid_ratio_pct": 82.75,
+      "decision_code": "accepted",
+      "status": "允许进行视差或深度分析",
+      "accepted": true
+    },
+    {
+      "scene_id": "Adirondack",
+      "condition": "underexposed",
+      "condition_cn": "欠曝/暗帧",
+      "cnn_probability": 0.9908,
+      "sgbm_valid_ratio_pct": 70.33,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Adirondack",
+      "condition": "overexposed",
+      "condition_cn": "过曝饱和",
+      "cnn_probability": 0.9853,
+      "sgbm_valid_ratio_pct": 67.98,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Adirondack",
+      "condition": "gaussian_blur",
+      "condition_cn": "高斯模糊",
+      "cnn_probability": 0.8864,
+      "sgbm_valid_ratio_pct": 41.79,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Adirondack",
+      "condition": "misaligned",
+      "condition_cn": "图像错帧",
+      "cnn_probability": 0.5408,
+      "sgbm_valid_ratio_pct": 13.65,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Adirondack",
+      "condition": "exposure_imbalance",
+      "condition_cn": "曝光失衡",
+      "cnn_probability": 0.9998,
+      "sgbm_valid_ratio_pct": 32.86,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Adirondack",
+      "condition": "mixed_crosstalk",
+      "condition_cn": "串扰/混合退化",
+      "cnn_probability": 0.9481,
+      "sgbm_valid_ratio_pct": 21.58,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Pipes",
+      "condition": "normal",
+      "condition_cn": "正常可用",
+      "cnn_probability": 0.0224,
+      "sgbm_valid_ratio_pct": 78.0,
+      "decision_code": "accepted",
+      "status": "允许进行视差或深度分析",
+      "accepted": true
+    },
+    {
+      "scene_id": "Pipes",
+      "condition": "underexposed",
+      "condition_cn": "欠曝/暗帧",
+      "cnn_probability": 0.988,
+      "sgbm_valid_ratio_pct": 73.41,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Pipes",
+      "condition": "overexposed",
+      "condition_cn": "过曝饱和",
+      "cnn_probability": 0.7833,
+      "sgbm_valid_ratio_pct": 71.7,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Pipes",
+      "condition": "gaussian_blur",
+      "condition_cn": "高斯模糊",
+      "cnn_probability": 0.9675,
+      "sgbm_valid_ratio_pct": 53.8,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Pipes",
+      "condition": "misaligned",
+      "condition_cn": "图像错帧",
+      "cnn_probability": 0.619,
+      "sgbm_valid_ratio_pct": 14.47,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Pipes",
+      "condition": "exposure_imbalance",
+      "condition_cn": "曝光失衡",
+      "cnn_probability": 0.9995,
+      "sgbm_valid_ratio_pct": 43.59,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Pipes",
+      "condition": "mixed_crosstalk",
+      "condition_cn": "串扰/混合退化",
+      "cnn_probability": 0.9513,
+      "sgbm_valid_ratio_pct": 43.45,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Recycle",
+      "condition": "normal",
+      "condition_cn": "正常可用",
+      "cnn_probability": 0.0817,
+      "sgbm_valid_ratio_pct": 83.12,
+      "decision_code": "accepted",
+      "status": "允许进行视差或深度分析",
+      "accepted": true
+    },
+    {
+      "scene_id": "Recycle",
+      "condition": "underexposed",
+      "condition_cn": "欠曝/暗帧",
+      "cnn_probability": 0.9797,
+      "sgbm_valid_ratio_pct": 71.81,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Recycle",
+      "condition": "overexposed",
+      "condition_cn": "过曝饱和",
+      "cnn_probability": 0.8995,
+      "sgbm_valid_ratio_pct": 52.67,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Recycle",
+      "condition": "gaussian_blur",
+      "condition_cn": "高斯模糊",
+      "cnn_probability": 0.4838,
+      "sgbm_valid_ratio_pct": 67.01,
+      "decision_code": "accepted",
+      "status": "允许进行视差或深度分析",
+      "accepted": true
+    },
+    {
+      "scene_id": "Recycle",
+      "condition": "misaligned",
+      "condition_cn": "图像错帧",
+      "cnn_probability": 0.8716,
+      "sgbm_valid_ratio_pct": 16.18,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Recycle",
+      "condition": "exposure_imbalance",
+      "condition_cn": "曝光失衡",
+      "cnn_probability": 0.9998,
+      "sgbm_valid_ratio_pct": 23.41,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "scene_id": "Recycle",
+      "condition": "mixed_crosstalk",
+      "condition_cn": "串扰/混合退化",
+      "cnn_probability": 0.9815,
+      "sgbm_valid_ratio_pct": 28.4,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    }
+  ],
+  "real_micro_cases": [
+    {
+      "case_id": "feather_01",
+      "description": "羽毛实拍 01（透射明场）",
+      "image_size": "612x512",
+      "lr_mean_abs_diff": 0.779,
+      "cnn_probability": 0.9952,
+      "sgbm_valid_ratio_pct": 0.0,
+      "disp_mean_px": null,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "case_id": "feather_02",
+      "description": "羽毛实拍 02（离焦/灰尘）",
+      "image_size": "612x512",
+      "lr_mean_abs_diff": 0.786,
+      "cnn_probability": 0.9952,
+      "sgbm_valid_ratio_pct": 0.0,
+      "disp_mean_px": null,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    },
+    {
+      "case_id": "dark_abnormal_01",
+      "description": "全暗异常帧 01",
+      "image_size": "612x512",
+      "lr_mean_abs_diff": 0.887,
+      "cnn_probability": 0.989,
+      "sgbm_valid_ratio_pct": 3.62,
+      "disp_mean_px": 16.82,
+      "decision_code": "cnn_reject",
+      "status": "CNN 判定为异常，建议重新采集",
+      "accepted": false
+    }
+  ]
+}

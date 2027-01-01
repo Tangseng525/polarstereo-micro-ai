@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""单元测试套件：IO/防泄漏划分、四代深度模型与 stride-4 断言、质检门与无头 UI 冒烟测试。"""
+"""精简双模块单元测试套件：PFM、防泄漏划分、SGBM、MinimalQualityCNN 与 NumPy 融合一致性、联合门控与桌面端冒烟。"""
 
 from __future__ import annotations
 
@@ -18,19 +18,20 @@ SRC = CODE_ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from io_utils import (  # noqa: E402
-    canonical_scene_family,
-    read_pfm,
-    split_scenes_by_family,
-    write_pfm,
+from io_utils import canonical_scene_family, read_pfm, split_scenes_by_family, write_pfm  # noqa: E402
+from joint_pipeline import JointQualityGatePipeline  # noqa: E402
+from minimal_quality_cnn import (  # noqa: E402
+    MinimalQualityCNN,
+    MinimalQualityCNNNumpy,
+    count_parameters,
+    export_fused_numpy_weights,
 )
-from stereo_models import build_model, infer_padded  # noqa: E402
+from stereo_matching_demo import SGBMConfig, compute_sgbm_disparity, estimate_pinhole_depth  # noqa: E402
 
 
 def test_pfm_roundtrip_no_scale_corruption(tmp_path: Path) -> None:
-    arr = np.linspace(10.0, 65.0, 64 * 48, dtype=np.float32).reshape(48, 64)
+    arr = np.linspace(8.0, 64.0, 64 * 48, dtype=np.float32).reshape(48, 64)
     fp = tmp_path / "disp.pfm"
-    # Middlebury 使用 -1/255 指示小端序，读取时绝不能把数值缩小 255 倍
     write_pfm(fp, arr, scale=1.0 / 255.0)
     loaded = read_pfm(fp)
     assert loaded.shape == arr.shape
@@ -41,8 +42,6 @@ def test_family_merge_and_zero_leakage() -> None:
     assert canonical_scene_family("MotorcycleE") == "Motorcycle"
     assert canonical_scene_family("PianoL") == "Piano"
     assert canonical_scene_family("PlaytableP") == "Playtable"
-    assert canonical_scene_family("Adirondack") == "Adirondack"
-
     all_sids = [
         "Adirondack", "ArtL", "Jadeplant", "Motorcycle", "MotorcycleE",
         "Piano", "PianoL", "Pipes", "Playroom", "Playtable", "PlaytableP",
@@ -50,67 +49,69 @@ def test_family_merge_and_zero_leakage() -> None:
     ]
     pairs = [{"scene_id": s, "left_path": f"{s}/im0.png"} for s in all_sids]
     splits = split_scenes_by_family(pairs)
-    assert len(splits["train"]) == 10
-    assert len(splits["val"]) == 2
-    assert len(splits["test"]) == 3
+    assert len(splits["train"]) == 10 and len(splits["val"]) == 2 and len(splits["test"]) == 3
     f_tr = {canonical_scene_family(p["scene_id"]) for p in splits["train"]}
     f_va = {canonical_scene_family(p["scene_id"]) for p in splits["val"]}
     f_te = {canonical_scene_family(p["scene_id"]) for p in splits["test"]}
-    assert f_tr.isdisjoint(f_va)
-    assert f_tr.isdisjoint(f_te)
-    assert f_va.isdisjoint(f_te)
+    assert f_tr.isdisjoint(f_va) and f_tr.isdisjoint(f_te) and f_va.isdisjoint(f_te)
 
 
-@pytest.mark.parametrize("model_name,expected_seq", [
-    ("m1_corr3d", 1),
-    ("m2_unc2d", 1),
-    ("m3_gru", 4),
-    ("m4_micro", 2),
-])
-def test_stereo_models_stride4_and_pad_crop(model_name: str, expected_seq: int) -> None:
-    model = build_model(model_name, max_disp=64).eval()
-    x = torch.rand(1, 3, 134, 198)  # 非 16 倍数
+def test_sgbm_mask_and_depth() -> None:
+    rng = np.random.default_rng(0)
+    left = rng.integers(30, 220, (96, 160, 3), dtype=np.uint8)
+    # 右图向左平移 10 px 模拟固定视差
+    right = np.roll(left, shift=-10, axis=1)
+    res = compute_sgbm_disparity(left, right, SGBMConfig(num_disparities=32, block_size=5))
+    mask = res["valid_mask"]
+    disp = res["disparity"]
+    assert disp.shape == (96, 160)
+    assert np.all(np.isfinite(disp[mask]))
+    assert np.all(disp[mask] > 0.0) and np.all(disp[mask] < 32.0)
+    assert np.all(np.isnan(disp[~mask]))
+    calib = {"cam0": np.array([[500.0, 0, 80.0], [0, 500.0, 48.0], [0, 0, 1.0]]), "baseline": 100.0, "doffs": 0.0}
+    depth, note = estimate_pinhole_depth(disp, calib)
+    assert depth is not None and np.any(np.isfinite(depth)) and "针孔" in note
+
+
+def test_minimal_cnn_params_and_numpy_equivalence(tmp_path: Path) -> None:
+    model = MinimalQualityCNN(in_channels=6).eval()
+    assert 20000 <= count_parameters(model) <= 30000
+    x = torch.rand(1, 6, 128, 128)
     with torch.no_grad():
-        out = infer_padded(model, x, x)
-    assert out["disp"].shape == (1, 1, 134, 198)
-    assert out["unc"].shape == (1, 1, 134, 198)
-    assert len(out["disp_seq"]) == expected_seq
-    assert torch.isfinite(out["disp"]).all()
+        p_pt = float(torch.sigmoid(model(x)).item())
+    npz = export_fused_numpy_weights(model, tmp_path / "w.npz", quality_threshold=0.5, min_valid_ratio=0.25)
+    np_net = MinimalQualityCNNNumpy(npz)
+    p_np = np_net.predict_proba(x[0].numpy())
+    assert abs(p_pt - p_np) < 1e-4
 
 
-def test_onnx_matches_pytorch_if_exported() -> None:
-    onnx_path = CODE_ROOT / "outputs" / "models" / "polarstereo_micro.onnx"
-    pt_path = CODE_ROOT / "outputs" / "models" / "m4_micro_s42.pt"
-    if not (onnx_path.exists() and pt_path.exists()):
-        pytest.skip("ONNX 或权重文件尚未生成")
-    import onnxruntime as ort
-    model = build_model("m4_micro", max_disp=128).eval()
-    model.load_state_dict(torch.load(pt_path, map_location="cpu", weights_only=True))
-    x_l = torch.rand(1, 3, 192, 256)
-    x_r = torch.rand(1, 3, 192, 256)
-    with torch.no_grad():
-        out = model(x_l, x_r)
-    sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
-    disp_o, _ = sess.run(None, {"left": x_l.numpy(), "right": x_r.numpy()})
-    assert np.max(np.abs(out["disp"].numpy() - disp_o)) < 1e-2
+def test_joint_gate_three_states() -> None:
+    models_dir = CODE_ROOT / "outputs" / "models"
+    if not (models_dir / "minimal_quality_cnn.pt").exists():
+        pytest.skip("模型权重尚未训练")
+    pipe = JointQualityGatePipeline(models_dir=models_dir)
+    flat = np.full((96, 160, 3), 120, dtype=np.uint8)
+    # 1. CNN 拦截态（强制低阈值）
+    r_rej = pipe.run(flat, flat, quality_threshold=0.0, min_valid_ratio=0.25)
+    assert r_rej["decision_code"] == "cnn_reject" and r_rej["depth"] is None
+    # 2. SGBM 有效视差过少拦截态（强制高 CNN 阈值，使全灰平图穿过第一道门）
+    r_low = pipe.run(flat, flat, quality_threshold=1.0, min_valid_ratio=0.50)
+    assert r_low["decision_code"] == "sgbm_low_valid" and r_low["depth"] is None
+    # 3. 合格放行态
+    rng = np.random.default_rng(1)
+    tex_l = rng.integers(30, 220, (96, 160, 3), dtype=np.uint8)
+    tex_r = np.roll(tex_l, shift=-8, axis=1)
+    r_ok = pipe.run(tex_l, tex_r, sgbm_config=SGBMConfig(num_disparities=32), quality_threshold=1.0, min_valid_ratio=0.10)
+    assert r_ok["decision_code"] == "accepted" and r_ok["accepted"] is True
 
 
-def test_quality_features_shape() -> None:
-    from frame_quality import FEATURE_COLS, extract_pair_features
-    l = np.random.randint(80, 180, (120, 160, 3), dtype=np.uint8)
-    r = np.roll(l, shift=6, axis=1)
-    feats = extract_pair_features(l, r)
-    assert set(feats.keys()) == set(FEATURE_COLS)
-    assert all(np.isfinite(v) for v in feats.values())
-
-
-def test_desktop_studio_smoke() -> None:
+def test_desktop_app_smoke() -> None:
     from PyQt5.QtWidgets import QApplication
-    from desktop_app import PolarStereoStudio
+    from desktop_app import PolarStereoLiteApp
     app = QApplication.instance() or QApplication([])
-    win = PolarStereoStudio()
+    win = PolarStereoLiteApp()
     win.show()
-    for idx in range(4):
-        win.nav.set_active(idx)
+    for i in range(3):
+        win.nav.set_active(i)
         app.processEvents()
     win.close()

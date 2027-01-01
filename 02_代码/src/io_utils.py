@@ -17,11 +17,15 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import cv2
-import matplotlib
 import numpy as np
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+except ImportError:
+    matplotlib = None  # type: ignore[assignment]
+    plt = None  # type: ignore[assignment]
 
 
 def setup_matplotlib_chinese() -> None:

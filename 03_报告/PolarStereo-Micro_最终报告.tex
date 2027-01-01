@@ -6,8 +6,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
-\usepackage{multirow}
-\usepackage{amsmath,amssymb,bm}
+\usepackage{amsmath,amssymb}
 \usepackage{caption}
 \usepackage{float}
 \usepackage{xcolor}
@@ -21,10 +20,8 @@
 \definecolor{prismteal}{HTML}{0D9488}
 \definecolor{prismviolet}{HTML}{6D28D9}
 \definecolor{prismamber}{HTML}{D97706}
-\definecolor{prismrose}{HTML}{BE123C}
 \definecolor{slate}{HTML}{475569}
 \definecolor{mistteal}{HTML}{F0FDFA}
-\definecolor{mistviolet}{HTML}{F5F3FF}
 \definecolor{linegray}{HTML}{CBD5E1}
 
 \hypersetup{
@@ -32,8 +29,8 @@
   linkcolor=prismnavy,
   citecolor=prismteal,
   urlcolor=prismviolet,
-  pdftitle={PolarStereo-Micro AI：面向液晶偏振单光路3D显微系统的多任务立体感知与智能质检平台},
-  pdfauthor={PolarStereo-Micro AI 项目组}
+  pdftitle={SGBM 与最小 CNN 质量分类方案：液晶偏振单光路 3D 显微双模块系统},
+  pdfauthor={PolarStereo-Micro 项目组}
 }
 
 \setCJKmainfont{SimSun}
@@ -60,19 +57,15 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{slate} 人工智能导论课程大作业报告}
-\fancyhead[R]{\small\color{slate} PolarStereo-Micro AI}
+\fancyhead[R]{\small\color{slate} PolarStereo-Micro}
 \fancyfoot[C]{\small\color{slate} \thepage}
 \renewcommand{\headrulewidth}{0.5pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{prismteal!55}\leaders\hrule height \headrulewidth\hfill}}
 
-\newtcolorbox{keybox}[1][实验结论]{
+\newtcolorbox{keybox}[1][核心结论]{
   enhanced,breakable,colback=mistteal,colframe=prismteal!55,boxrule=0.7pt,arc=2mm,
   left=3.2mm,right=3.2mm,top=1.8mm,bottom=1.8mm,
   fonttitle=\sffamily\bfseries\color{prismteal!85!black},title=#1}
-\newtcolorbox{techbox}[1][技术说明]{
-  enhanced,breakable,colback=mistviolet,colframe=prismviolet!50,boxrule=0.7pt,arc=2mm,
-  left=3.2mm,right=3.2mm,top=1.8mm,bottom=1.8mm,
-  fonttitle=\sffamily\bfseries\color{prismviolet},title=#1}
 
 \lstset{
   basicstyle=\ttfamily\footnotesize,
@@ -95,32 +88,32 @@
 \thispagestyle{empty}
 \noindent\textcolor{prismnavy}{\rule{\textwidth}{6pt}}\\[-2pt]
 \noindent\textcolor{prismteal}{\rule{0.55\textwidth}{2.5pt}}\textcolor{prismviolet}{\rule{0.45\textwidth}{2.5pt}}\par
-\vspace{0.6cm}
+\vspace{0.8cm}
 \begin{center}
   {\sffamily\color{slate}\large 人工智能导论课程大作业研究报告\par}
 \end{center}
-\vspace{2.4cm}
+\vspace{2.6cm}
 \begin{center}
-  {\sffamily\bfseries\color{prismnavy}\fontsize{34}{40}\selectfont PolarStereo-Micro AI\par}
-  \vspace{0.45cm}
-  {\sffamily\bfseries\color{prismteal!85!black}\Large 面向液晶偏振单光路 3D 显微系统的\\[5pt] 多任务立体感知与智能质检平台\par}
+  {\sffamily\bfseries\color{prismnavy}\fontsize{34}{40}\selectfont PolarStereo-Micro\par}
+  \vspace{0.5cm}
+  {\sffamily\bfseries\color{prismteal!85!black}\Large SGBM 双目立体匹配与最小 CNN 帧质量分类\\[6pt] 联合门控系统\par}
   \vspace{0.65cm}
-  {\color{slate}\normalsize Multi-Task Stereo Depth Perception and Intelligent Quality Gate\\ for Liquid-Crystal Polarization-Grating 3D Microscopy\par}
-  \vspace{2.0cm}
+  {\color{slate}\normalsize A Minimal Two-Module Stereo Matching and Frame-Quality Gating Pipeline\\ for Liquid-Crystal Polarization-Grating 3D Microscopy\par}
+  \vspace{2.2cm}
   \begin{tabular}{r@{\quad}l}
-    {\sffamily\color{slate} 项目团队} & {\large PolarStereo-Micro AI 项目组} \\[8pt]
-    {\sffamily\color{slate} 报告日期} & {\large 2026 年 12 月}
+    {\sffamily\color{slate} 项目团队} & {\large PolarStereo-Micro 项目组} \\[8pt]
+    {\sffamily\color{slate} 报告日期} & {\large 2027 年 1 月}
   \end{tabular}
 \end{center}
 \vfill
 \begin{center}
 \begin{tcolorbox}[enhanced,colback=mistteal,colframe=prismteal!40,boxrule=0.6pt,arc=2.5mm,width=0.92\textwidth]
 \begin{tabularx}{\textwidth}{*{4}{>{\centering\arraybackslash}X}}
-\color{prismnavy}\sffamily\bfseries\Large 4.859\,px &
-\color{prismteal!85!black}\sffamily\bfseries\Large 35.9\,FPS &
-\color{prismviolet}\sffamily\bfseries\Large 0.996 &
-\color{prismamber!90!black}\sffamily\bfseries\Large 12 / 3 \\
-\small M4 测试集 EPE & \small 384×512 吞吐率 & \small E4 最优质检 AUC & \small 开发/测试场景族
+\color{prismnavy}\sffamily\bfseries\Large 1.764\,px &
+\color{prismteal!85!black}\sffamily\bfseries\Large 0.9754 &
+\color{prismviolet}\sffamily\bfseries\Large 24,305 &
+\color{prismamber!90!black}\sffamily\bfseries\Large 17/18 \\
+\small SGBM 全15景 EPE & \small 6通道 CNN AUC & \small CNN 参数量 & \small 测试集异常拦截
 \end{tabularx}
 \end{tcolorbox}
 \end{center}
@@ -133,14 +126,14 @@
 \section*{摘\quad 要}
 \addcontentsline{toc}{section}{摘要}
 
-在生物微结构观测、微纳光栅检测与材料表面形貌测量等场景中，普通二维显微镜无法获取深度信息，而逐层扫描式三维仪器难以兼顾实时动态观测。课题组研制的液晶偏振光栅（LCPG）单光路 3D 显微系统利用单物镜与正交圆偏振衍射分光，由单台相机分时交替拍摄左、右两个微小视角的图像（A/B 帧），通过计算两帧之间的水平像素位移（视差）来恢复样本三维相对形貌。当采集速率从 5\,pairs/s 提高至 30\,pairs/s 以上时，系统面临三个具体问题：（1）高速分时切换容易产生暗帧、过曝、离焦、错帧和偏振串扰，而现有单阈值规则（\texttt{validRatio<10\%}）无法判断故障原因；（2）传统 \texttt{StereoSGBM} 在显微无纹理背景与离焦区空洞多、耗时约 155\,ms（6.4\,pairs/s），离线 \texttt{IGEV-Stereo} 帧率仅约 5\,fps，无法满足实时重建；（3）浅景深离焦区易产生假高度飞点，缺少逐像素可靠度估计。为此，本文设计并实现了多任务立体感知与帧质量检测系统 \textbf{PolarStereo-Micro AI}：利用 16 维物理特征与多分类模型诊断坏帧，利用轻量立体匹配网络实现实时稠密视差回归，利用异方差概率建模输出逐像素置信度并完成 ONNX 与 C++ 上位机接口部署。
+液晶偏振光栅（LCPG）单光路 3D 显微系统由单台相机分时拍摄左、右两个微小视角的图像（A/B 帧），通过水平像素视差恢复样本相对三维形貌。实际采集中，欠曝、过曝、离焦模糊、错帧平移、曝光失衡与偏振串扰会直接导致后续视差图出现大面积错误。为构建可独立运行、可解释且便于课程复现的最小闭环方案，本文仅保留两个职责解耦的核心模块：\textbf{最小卷积神经网络（MinimalQualityCNN）}负责判断图像对是否可用，\textbf{半全局块匹配算法（StereoSGBM）}负责计算合格图像对的像素视差与有效掩膜，并通过三态质量门控将两者串联。
 
-在数据与评估协议方面，本文修正了 Middlebury v3 浮点视差文件 \texttt{.pfm} 头字段 \texttt{scale=-1/255} 的字节序解析问题（不用于缩放像素视差），将 15 组训练场景中的 3 对曝光/光照/校正变体（\texttt{Motorcycle/E}、\texttt{Piano/L}、\texttt{Playtable/P}）按物理场景族归并，构造 12 组开发集（10 训 + 2 验）与 3 组独立测试集（\texttt{Adirondack}、\texttt{Pipes}、\texttt{Recycle}）。在帧质量检测任务中，基于真实双目图像建立包含 6 类物理退化的 \texttt{StereoQuality-Real} 数据集（225 对样本），提取 16 维统计与几何特征，采用 5 折 \texttt{StratifiedGroupKFold} $\times 3$ 种子对比 8 类模型；最优分类器 \texttt{LogisticRegression} 的 \textbf{ROC-AUC 为 0.9958，Macro-F1 为 0.9722}，7 类故障诊断准确率达 94.2\%，较现有单阈值规则（\texttt{validRatio<10\%}，AUC 0.5833）有明显改善。
+在数据与评估协议方面，本文修正了 Middlebury v3 浮点视差文件 \texttt{.pfm} 文件头中 \texttt{scale=-1/255} 的字节序解析问题，按物理场景族归并 3 对同场景变体（\texttt{Motorcycle/E}、\texttt{Piano/L}、\texttt{Playtable/P}），构造 12 个独立物理场景族。在 15 个场景上对比了三种 SGBM 配置：文档默认 \texttt{SGBM-HH4 (bs=5)} 在全 15 场景上平均误差 \textbf{EPE = 1.764\,px}，非遮挡区误差 \textbf{1.313\,px}，有效像素比例 \textbf{75.3\%}，单对平均耗时 \textbf{158.5\,ms}；启用左右一致性检查（LRC）与 $3\times3$ 中值滤波后，EPE 降至 \textbf{1.348\,px}，Bad-3 降至 \textbf{7.03\%}。
 
-在立体匹配任务中，本文统一修正编码器与上采样头的特征步长为 \texttt{feature\_stride=4}，依次实现并训练了四代网络：\texttt{M1 Corr3D-Stereo}、\texttt{M2 Polar2D-UncNet}（加入 Sobel/Laplacian 聚焦梯度支路与异方差 Laplace NLL 不确定度头）、\texttt{M3 Polar2D-GRU}（4 步 ConvGRU 循环细化）与轻量学生网络 \texttt{M4 PolarStereo-MicroNet}（结合 M3 高置信软标签蒸馏与光度 DSSIM 自监督）。在独立测试集上，\textbf{M4 实现 100\% 稠密预测，EPE(all) = 4.859\,px，EPE(nocc) = 4.269\,px}，在 $384\times512$ 分辨率下单对延迟为 \textbf{27.85\,ms（35.9\,pairs/s）}，较 \texttt{SGBM-Default}（155.5\,ms，空洞率 24.8\%）提速 \textbf{5.6$\times$}；在重度偏振串扰（$\epsilon=0.35$）、曝光失衡（$1.85\times$）和遮挡边界区域，深度模型误差分别降低 \textbf{58\%、45\% 和 42.4\%}。论文进一步完成了消融实验、Middlebury H 与 ETH3D 跨尺度/跨数据集测试及实拍显微图像排查，定位了旧版采集配置未启用液晶切换指令导致的双视图重合原因。工程部署方面，导出了 ONNX Runtime 模型（3.12\,MB，最大数值误差 0.00002\,px），编写了兼容 \texttt{SingleCamPro} 接口的 C++ 桥接类与离线桌面推理客户端。
+在帧质量分类任务中，本文基于 Middlebury v3 构造了 450 对程序生成的合成退化样本（270 正常 / 180 异常，覆盖 6 类退化），使用 5 折 \texttt{StratifiedGroupKFold} $\times$ 3 随机种子进行无泄漏交叉验证。包含 24,305 个参数的 6 通道 \texttt{MinimalQualityCNN} 取得 \textbf{ROC-AUC = 0.9754}、\textbf{PR-AUC = 0.9767}、\textbf{准确率 = 94.6\%}、\textbf{异常召回率 = 92.0\%}，显著优于 3 通道单目消融（AUC = 0.8718，图像错帧召回率仅 20.0\%）与传统 \texttt{valid\_ratio < 10\%} 规则（AUC = 0.6917，召回率 1.1\%）。联合门控在 3 组独立测试场景上实现正常帧放行 \textbf{3/3}、异常帧拦截 \textbf{17/18}；在 3 组无真值真实显微图像上，左右帧像素平均绝对差仅为 0.78--0.89，CNN 均以高于 0.989 的异常概率触发重采告警。此外，本文导出了与 PyTorch 数值等价的融合 NumPy 权重（最大概率差 6.78e-08），并集成到离线桌面客户端中。
 
 \vspace{0.4em}
-\noindent{\sffamily\bfseries 关键词：}双目立体视觉；3D 显微成像；液晶偏振光栅；ConvGRU；异方差不确定度；帧质量诊断；知识蒸馏
+\noindent{\sffamily\bfseries 关键词：}双目立体匹配；StereoSGBM；最小 CNN；帧质量门控；3D 显微成像；合成退化
 
 \clearpage
 \tableofcontents
@@ -150,420 +143,313 @@
 \section{项目目标与需求分析}
 
 \subsection{应用场景与单光路 3D 显微成像原理}
-显微三维形貌观测广泛用于生物切片与纤维微结构分析、微纳光栅器件检测以及材料表面划痕、台阶起伏测量。不同成像方案在实时性与结构复杂度上各有局限：普通二维明场显微镜只能拍摄平面图像，无法分辨前后起伏；传统双光路体视显微镜需要两套物镜与双相机，体积较大、光轴难以精准对准且横向分辨率受限；共聚焦显微镜与白光干涉仪虽具备高轴向精度，但依赖机械逐层扫描，单次成像耗时较长，难以实时观测动态变化的样品。
+在生物微结构观测、微纳光栅表面形貌检测与教学显微实验中，普通二维光学显微镜只能获取平面强度图像，无法区分样品的起伏高度；而双光路体视显微镜体积较大且存在视场不重合问题，共聚焦激光扫描仪虽然精度高但扫描速度慢、成本较高。液晶偏振光栅（LCPG）单光路 3D 显微系统采用单物镜结构，白光通过样品后经 LCPG 衍射为正交圆偏振的 $+1/-1$ 级双视角光束，由电控液晶开关分时交替选通，用单台相机先后拍出左图（A 帧）与右图（B 帧）。两帧之间同一物点的水平像素位移称为视差 $d$，景深不同处视差不同，从而能够恢复样品的三维相对形貌。
 
-针对上述问题，课题组研制了液晶偏振光栅（LCPG）单光路彩色 3D 显微系统。其成像方式类似于人眼通过左右眼观察同一物体产生的视差，但无需双物镜或双相机：非偏振白光穿过样品、单物镜和筒镜后，由 LCPG 将正交的左旋（LCP）与右旋（RCP）圆偏振光分别衍射至 $+1$ 级与 $-1$ 级，形成两个具有微小夹角的虚拟观测视角；随后经四分之一波片与电控液晶相位延迟器分时选通，由同一台相机交替采集左视角图像（A 帧）与右视角图像（B 帧）。对于同一微结构点，它在左、右两帧中的水平像素位移（即视差 $d$）越大，代表相对高度变化越明显。
+\subsection{待解决的核心问题与最简闭环思路}
+将 A/B 帧送入立体匹配算法前，系统必须回答两个基础问题：（1）当前这组左右图像是否受到欠曝、过曝、模糊、错帧、曝光失衡或偏振串扰的影响而不再适合匹配；（2）对于质量合格的图像对，各像素的可靠视差及其有效覆盖范围是多少。若将深度视差网络、知识蒸馏、模型集成与嵌入式部署全部纳入最小课程作业，会显著提高实现复杂度、训练耗时与排错难度。
 
-系统关键实测光学参数如表~\ref{tab:optics_params} 所示。不同于常规双目针孔相机，该单光路系统两个虚拟视点的等效基线难以用尺具直接测量，且成像接近小夹角或远心条件，因此当前阶段算法输出为像素级视差与三维相对形貌，后续完成标准微米台阶标定后即可换算为绝对高度。
-
-\begin{table}[H]
-\centering
-\caption{单光路 LCPG 3D 显微系统实测光学与采集参数}
-\label{tab:optics_params}
-\small
-\begin{tabularx}{\textwidth}{p{3.65cm} p{3.35cm} >{\raggedright\arraybackslash}X}
-\toprule
-参数名称 & 实测 / 设计数值 & 工程含义 \\
-\midrule
-PG1 光栅周期与视角 & $72.6\,\mu\text{m}$ / $\pm0.84^\circ$ & 小视差档位，$+1$ 级衍射效率 97.5\%（532\,nm） \\
-PG2 光栅周期与视角 & $56.9\,\mu\text{m}$ / $\pm1.07^\circ$ & 大视差档位，$-1$ 级衍射效率 97.6\%（532\,nm） \\
-LCG 周期（前期样机） & $110\,\mu\text{m}$ & 衍射效率 96\%--97\%，衍射角 $0.66^\circ$ \\
-偏振基底串扰 & LCP 0.8\% / RCP 0.7\% & 正常态下的微弱跨通道鬼影水平 \\
-横向空间分辨率 & $0.691$--$0.870\,\mu\text{m}$ & 反射模式 $0.691\,\mu\text{m}$，透射模式 $0.870\,\mu\text{m}$ \\
-实测特征点视差范围 & 5--36\,px & 反射 PG1/PG2 为 5/11\,px，透射 PG1/PG2 为 30/36\,px \\
-采集速率现状与目标 & 5 $\to$ $\ge 30$（力争 60）\,pairs/s & 对应单对处理预算由 200\,ms 压缩至 $\le 33.3$\,ms \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{现有系统瓶颈与待解决的核心问题}
-当采集速率从早期 5\,pairs/s（单帧切换约 70\,ms）提升至 30\,pairs/s 以上时，原有上位机 \texttt{SingleCamPro} 软件与算法链路在真实显微图像上暴露出三个具体问题：
-\begin{enumerate}[leftmargin=2em,itemsep=2pt]
-  \item \textbf{高速分时采集坏帧无法自动辨识原因}：单相机在快速电控切换过程中，容易因光源波动、机械抖动或驱动失步出现全暗欠曝、局部过曝、浅景深离焦、A/B 错帧偏移、偏振串扰双像以及左右通道曝光失衡。原有软件仅以 \texttt{validRatio < 10\%} 作为低可信提示阈值，既无法区分具体故障类别，又容易受到全暗帧暗噪声伪匹配（实测达 5.0\%）的干扰。
-  \item \textbf{传统与离线重建算法难以兼顾速度与稠密性}：明场显微图像通常包含大面积均匀无纹理灰背景、浅景深离焦模糊和光学灰尘环。原有 \texttt{StereoSGBM} 在这些区域极易出现大片空洞（独立测试集空洞率 24.8\%）且延迟达 155.5\,ms（6.4\,pairs/s）；前期毕业论文采用的离线 \texttt{IGEV-Stereo}\cite{xu2023igev} 虽精度较高，但生成速率仅约 5\,fps，无法满足实时观测时的动态重建需求。
-  \item \textbf{缺乏逐像素可靠度估计，三维点云易受飞点污染}：离焦侧枝与无纹理灰底区域的视差预测本身不确定度较高，若不区分可信像素与低可信像素而直接绘制三维形貌，会产生大量悬空飞点，掩盖真实微结构轮廓。
-\end{enumerate}
-
-\subsection{总体解决思路与任务定义}
-针对上述三个问题，本项目采用“先质检诊断、再实时重建、同步输出置信度”的流水线思路，将系统拆解为三个互补的 AI 任务（见表~\ref{tab:tasks}），实现从问题到方法的逐一对应：
+因此，本方案严格采用\textbf{最小双模块串联架构}，如图~\ref{fig:arch} 所示：
 \begin{itemize}[leftmargin=2em,itemsep=2pt]
-  \item \textbf{针对坏帧诊断问题（T2）}：不依赖单一视差有效率，而是实时提取双视图亮度、清晰度、ORB 匹配、极线残差、视差与 LRC 一致性等 16 维物理特征，对比 8 类分类与异常检测模型，同时输出异常拦截概率与 7 类具体故障病因。
-  \item \textbf{针对实时稠密重建问题（T1）}：用轻量化 2D 沙漏代价聚合替代高耗时的 3D 卷积，加入专门感知显微清晰度梯度的聚焦支路与 ConvGRU 循环细化模块，再通过教师知识蒸馏和光度自监督训练出高速学生网络 \texttt{M4 PolarStereo-MicroNet}，在 100\% 稠密输出下满足 $\ge 30$\,pairs/s 的实时要求。
-  \item \textbf{针对飞点滤除与集成问题（T3）}：引入异方差 Laplace NLL 损失同步回归像素不确定度尺度 $\hat{b}(x,y)$，转换为置信度 $c=\exp(-\alpha\hat{b})$ 用于过滤三维点云飞点；并将 M4 导出为 ONNX 模型，封装为兼容上位机 \texttt{SingleCamPro/StereoMatcher.h} 签名的 C++ 桥接类与离线桌面推理客户端。
+  \item \textbf{模块一（MinimalQualityCNN）}：接收左右 RGB 图像拼接而成的 $6\times128\times128$ 张量，输出异常概率 $p\in[0,1]$，仅负责判定图像是否可用；
+  \item \textbf{模块二（StereoSGBM）}：接收左右灰度图，在视差搜索范围内执行半全局代价聚合，输出像素视差图、有效掩膜 \texttt{valid\_mask} 与有效视差比例 \texttt{valid\_ratio}；
+  \item \textbf{三态联合质量门控}：结合 CNN 异常概率与 SGBM 有效视差比例决定输出状态（拦截重采、视差过少不可信、或允许分析）。
 \end{itemize}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{\figpath/fig01_pipeline_architecture.png}
+\caption{最小 CNN 质量分类与 SGBM 双目立体匹配串联架构与三态门控流程}
+\label{fig:arch}
+\end{figure}
+
 \begin{table}[H]
 \centering
-\caption{PolarStereo-Micro AI 核心任务矩阵与技术路线}
-\label{tab:tasks}
+\caption{双模块职责与输入输出接口定义}
+\label{tab:modules}
 \small
-\begin{tabularx}{\textwidth}{>{\bfseries}p{2.6cm} p{2.4cm} >{\raggedright\arraybackslash}X p{2.8cm}}
+\begin{tabularx}{\textwidth}{l l X X}
 \toprule
-任务模块 & AI 任务类型 & 输入 / 输出与目标 & 主要方法 \\
+\textbf{模块} & \textbf{输入} & \textbf{主要作用} & \textbf{输出} \\
 \midrule
-T1：密集立体视差回归 & 回归 + 序列细化 & 输入 $(I_L, I_R)$，输出全分辨率亚像素视差 $\hat{d}(x,y)$，兼顾稠密覆盖率与单对延迟 $\le 33.3$\,ms & 2D 代价体、CNN、ConvGRU、蒸馏 \\
-T2：A/B 帧质量检测与诊断 & 二分类 / 7 类多分类 + 异常检测 & 输入双视图及 16 维统计特征，输出异常概率 $p\in[0,1]$ 与故障类别 & 经典 ML、MLP、IsolationForest、Grad-CAM \\
-T3：像素级不确定度评估 & 异方差概率建模 & 同步输出尺度图 $\hat{b}(x,y)$ 及置信度 $c=\exp(-\alpha\hat{b})$，支持点云过滤飞点 & Laplace NLL、AUSE 稀疏化评估 \\
+最小 CNN & 左右 RGB 拼接 6 通道 & 识别欠曝、过曝、模糊、错帧、曝光失衡与串扰等退化 & 异常概率 $p$、二分类标签 \\
+SGBM & 左右灰度图 & 在给定视差搜索范围内执行局部匹配与平滑约束 & 视差图、有效掩膜、有效率 \\
+质量决策 & $p$、\texttt{valid\_ratio} & 决定是否接受本次匹配结果并输出深度近似 & 可计算 / 重采 / 不可信状态 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+如表~\ref{tab:modules} 所示，两个模块职责边界清晰：CNN 不预测深度，SGBM 不负责解释故障类型。后续即便将 CNN 替换为其他分类器，只要保持输入输出接口不变，SGBM 与深度换算流程均可继续复用。
 
 % ============================== 第2章 ==============================
 \section{数据预处理过程与技术细节}
 
-\subsection{多源实验数据构建}
-由于真实显微场景缺少稠密真值，本文结合公开双目基准与课题组实拍样本，构建了三部分实验数据：
-\begin{enumerate}[leftmargin=2em,itemsep=2pt]
-  \item \textbf{公开双目真值基准}：使用 \textbf{Middlebury v3}\cite{scharstein2014high}（\texttt{trainingQ} 15 场景用于训练与独立测试，\texttt{trainingH} 用于半分辨率跨尺度测试），并引入 \textbf{ETH3D Two-View}\cite{schops2017multi}（小视差、大面积低纹理室内外场景）测试跨数据集泛化能力。
-  \item \textbf{帧质量检测数据集 \texttt{StereoQuality-Real}}：以 Middlebury v3 全部 15 个真实场景为底图，每个场景生成 9 对正常微扰帧（亮度/Gamma 调整、散粒噪声、子窗裁剪、0.5\%--1.4\% 液晶基底串扰）与 6 对物理退化异常帧（暗帧欠曝、过曝饱和、严重离焦、A/B 错帧偏移、强偏振串扰、左右曝光失衡），共 \textbf{225 对图像}（正常 135 对占 60\%，异常 90 对占 40\%）。
-  \item \textbf{课题组 LCPG 显微实拍样本}：包含 2 对明场透射羽毛图（\texttt{feather\_01}、\texttt{feather\_02}，原始尺寸 $2448\times2048$）与 1 对全暗异常帧（\texttt{dark\_abnormal\_01}），预处理等比缩放至 $612\times512$ 用于迁移测试与异常检测验证。
+\subsection{数据来源与 PFM 真值解析修正}
+定量评测使用公开双目立体基准数据集 \textbf{Middlebury v3}（\texttt{trainingQ} 子集，共 15 个场景，包含高密度激光扫描视差真值 \texttt{disp0GT.pfm}、非遮挡掩码 \texttt{mask0nocc.png} 及标定文件 \texttt{calib.txt}）\cite{scharstein2014}。定性演示额外使用课题组实拍的 3 组显微图像（\texttt{feather\_01}、\texttt{feather\_02}、\texttt{dark\_abnormal\_01}，分辨率均为 $612\times512$），由于实拍样本暂无独立干涉或台阶真值，仅用于质检告警与视差有效性定性检查。
+
+在处理 Middlebury 官方浮点视差文件 \texttt{.pfm} 时，文件头第三行常为负数比例因子（如 \texttt{-0.003922}，即 $-1/255$）。该数值仅用于指示数据采用小端字节序（Little-Endian），存储的 \texttt{float32} 像素值本身就是以像素为单位的视差，不能再乘以 $|scale|$；且文件按自底向上存储，读取后须垂直翻转。本文在 \texttt{io\_utils.py} 中对读取逻辑进行了修正并通过单元测试验证无缩放往返一致性。
+
+\subsection{物理场景族归并与防泄漏划分}
+Middlebury v3 \texttt{trainingQ} 的 15 个场景中包含 3 对同一物理场景在不同曝光、光照或校正条件下的变体：\texttt{Motorcycle / MotorcycleE}、\texttt{Piano / PianoL} 与 \texttt{Playtable / PlaytableP}。若按场景名随机划分训练集与验证集，同一物理场景会同时出现在两个集合中，导致验证指标虚高。本文将其归并为 \textbf{12 个独立物理场景族}（\texttt{family\_id}）：
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{SGBM 评测与联合门控独立测试集}：固定留出 3 个场景族（\texttt{Adirondack}、\texttt{Pipes}、\texttt{Recycle}），其余 12 场景构成开发集；
+  \item \textbf{最小 CNN 交叉验证}：严格按 \texttt{family\_id} 执行 \textbf{5 折 \texttt{StratifiedGroupKFold}}，并重复 3 个随机种子（42、2025、2026），确保同一物理场景的正常与退化样本始终落在同一折中。
+\end{itemize}
+
+\subsection{合成退化标签构建与类别平衡}
+由于当前缺少大规模真实显微故障人工标注数据，本文基于 15 个真实双目底图由程序生成 \textbf{450 对合成质量样本}（270 对正常 / 180 对异常，图~\ref{fig:data}）。其中每场景生成 18 对正常样本（原图及轻度亮度/微噪/同区域裁剪微扰）与 12 对异常样本（以下 6 类退化各 2 对，统一映射为二分类标签 1）：
+\begin{enumerate}[leftmargin=2em,itemsep=1.5pt]
+  \item \textbf{欠曝/暗帧}（\texttt{underexposed}）：增益 0.08--0.30、加低偏置与传感器底噪；
+  \item \textbf{过曝饱和}（\texttt{overexposed}）：增益 1.85--2.75、偏置 35--75 并截断至 255；
+  \item \textbf{高斯模糊}（\texttt{gaussian\_blur}）：标准差按分辨率比例取 $(0.015\text{--}0.030)\max(H,W)$，确保缩放到 $128\times128$ 后仍能反映离焦退化；
+  \item \textbf{图像错帧}（\texttt{misaligned}）：右图沿 $x$、$y$ 方向同时平移约 8\%--16\% 边长；
+  \item \textbf{曝光失衡}（\texttt{exposure\_imbalance}）：左右通道分别施加高增益（1.45--1.95）与低增益（0.38--0.65）；
+  \item \textbf{串扰/混合退化}（\texttt{mixed\_crosstalk}）：以 $\epsilon\in[0.28,0.45]$ 混叠左右帧模拟偏振串扰，并叠加轻度模糊与亮度扰动。
 \end{enumerate}
 
-\subsection{PFM 解码修正与物理场景族划分}
-数据检查阶段发现并修正了两项影响训练与评估准确性的问题：
-\begin{itemize}[leftmargin=2em,itemsep=3pt]
-  \item \textbf{Middlebury \texttt{.pfm} 比例因子解析}：文件头中的 \texttt{scale=-0.003922}（$-1/255$）仅指示小端字节序，浮点数组存储值本身即为像素视差。若误乘以 $|scale|$，会把 9--67\,px 的视差缩小至 0.04--0.26\,px。修正后直接读取原始浮点流，将 \texttt{inf/nan/$\le$0} 转为无效掩码 \texttt{valid\_mask}，并同步加载官方非遮挡掩码 \texttt{mask0nocc.png}（像素值 255）。
-  \item \textbf{同场景变体归并}：Middlebury v3 的 15 组训练场景实际对应 \textbf{12 个独立物理场景族}，包含 3 对变体：\texttt{Motorcycle/MotorcycleE}（不同曝光）、\texttt{Piano/PianoL}（不同光照）和 \texttt{Playtable/PlaytableP}（不完美极线校正）。为防止同场景拆分至不同集合，本文通过 \texttt{split\_scenes\_by\_family} 按场景族统一分组：外层 \textbf{12 组开发集}（10 组训练 + 2 组验证 \texttt{Shelves, Teddy}）与 \textbf{3 组独立测试集}（\texttt{Adirondack, Pipes, Recycle}）。
-\end{itemize}
+\textbf{数据边界说明}：上述 450 对标签属于程序生成的合成标签。模型在合成集上的高准确率仅表明其能有效识别对应的人工扰动模式，并不能直接等价于真实显微相机的全部故障分布；实际工程落地仍需补充实拍故障采集与人工复核标注。针对正常样本（270）多于异常样本（180）的轻度不平衡（比例 $1.5:1$），训练时在二元交叉熵损失中设置正类权重 $\text{pos\_weight}=N_{\text{neg}}/N_{\text{pos}}=1.5$。
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{\figpath/fig02_data_split_audit.png}
-\caption{实验数据分布与划分：（a）12/3 物理场景族划分与视差范围（红虚线为网络上限 $D_{\max}=128$\,px，覆盖独立测试集全部像素）；（b）有效真值与非遮挡掩码占比；（c）\texttt{StereoQuality-Real} 7 类样本数量。}
-\label{fig:data_audit}
+\includegraphics[width=0.96\textwidth]{\figpath/fig02_data_and_degradations.png}
+\caption{Middlebury v3 场景族归并划分与 6 类人工合成退化样例（底图：Adirondack）}
+\label{fig:data}
 \end{figure}
-
-\subsection{数据增强、特征提取与类别平衡}
-在立体匹配任务中，仅对 10 个训练场景执行局部 Patch 裁剪（每场景每 epoch 随机 24 块，尺寸 $192\times320$，共 240 块/epoch），并施加保持极线几何一致的光学增强：垂直翻转、Gamma/增益变化、左右曝光微差、轻度偏振串扰（$\epsilon\in[0,0.06]$）和高斯噪声。验证与测试阶段直接在原图尺寸上推理。
-
-在帧质量检测任务中，实时提取 \textbf{16 维物理与统计特征}：双图亮度均值/标准差、左右亮度比、Laplacian 清晰度、Tenengrad 梯度、对比度、死黑/过曝占比、ORB 匹配数与内点率、极线 $Y$ 方向残差、SGBM 有效率、视差均值/标准差及快速 LRC 通过率；同时缓存 $6\times128\times160$ 双图张量供 \texttt{Quality-CNN} 训练。缺失值中位数填充与 \texttt{StandardScaler} 均封装于 \texttt{Pipeline} 内逐折拟合。针对 60\%/40\% 二分类与 7 类样本分布差异，分类器采用 \texttt{class\_weight="balanced"} 或加权交叉熵损失。
 
 % ============================== 第3章 ==============================
 \section{模型设计与参数设置}
 
-\subsection{系统总体架构与步长对齐}
-图~\ref{fig:arch} 给出了 \textbf{PolarStereo-Micro AI} 的双分支架构。针对参考代码中 \texttt{feature\_stride=8} 误按 \texttt{4} 上采样导致的尺度错位问题，本文在特征提取与解码头中统一采用 \texttt{feature\_stride=4}（两次 \texttt{stride=2} 下采样），并在 \texttt{forward} 中加入尺寸校验。推理封装 \texttt{infer\_padded} 自动将输入边缘复制填充至 16 的倍数，推理后裁剪回原始分辨率 $(H, W)$。
+\subsection{模块一：SGBM 双目立体匹配}
+半全局块匹配（Semi-Global Block Matching, SGBM）\cite{hirschmuller2008} 在候选视差范围内计算局部匹配代价，并沿多条路径施加平滑惩罚以抑制视差跳变，不依赖训练数据且具备良好可解释性。实现步骤依次为：（1）检查左右图尺寸、通道与非空完整性，必要时等比例缩放；（2）转换为灰度图；（3）依据标定文件 \texttt{ndisp} 或预设值将 \texttt{numDisparities} 向上取整至 16 的倍数；（4）调用 \texttt{StereoSGBM\_create} 计算原始整数视差并除以 16 得到浮点像素视差；（5）构造有效掩膜：
+\begin{equation}
+  \texttt{valid\_mask} = \text{isfinite}(d)\ \wedge\ (d > 0)\ \wedge\ (d < \texttt{numDisparities}),
+\end{equation}
+将无效像素统一置为 \texttt{NaN}；（6）可选开启左右一致性检查（LRC，阈值 1.5\,px）与 $3\times3$ 中值滤波以进一步剔除遮挡与噪声坏点。表~\ref{tab:sgbm_params} 列出了默认基础配置。
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{\figpath/fig01_system_architecture.png}
-\caption{PolarStereo-Micro AI 系统架构图。上支路为融合聚焦梯度与 ConvGRU 的立体匹配网络，下支路为基于 16 维特征与 Quality-CNN 的帧质量检测模块。}
-\label{fig:arch}
-\end{figure}
-
-\subsection{四代立体匹配模型与张量维度}
-为量化不同代价聚合与细化机制的作用，本文实现并训练了四组模型（统一设 $D_{\max}=128$，对应 $1/4$ 尺度 $D_4=32$）：
 \begin{table}[H]
 \centering
-\caption{四代立体匹配网络结构、张量维度与设计要点}
+\caption{SGBM 核心参数配置（单通道灰度输入）}
+\label{tab:sgbm_params}
 \small
-\begin{tabularx}{\textwidth}{p{2.7cm} p{2.0cm} p{3.1cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{l c X}
 \toprule
-模型代号 / 模块 & 参数量 & 输入 $\to$ 输出维度 ($B,C,H,W$) & 核心结构与说明 \\
+\textbf{参数} & \textbf{默认配置} & \textbf{作用说明} \\
 \midrule
-M1：\texttt{Corr3D-Stereo} & 0.454\,M & $(B,3,H,W)\times2 \to (B,1,H,W)$ & 统一 \texttt{stride=4} 的基础 3D 相关代价体 CNN + 3D 沙漏聚合 + Smooth L1 \\
-M2：\texttt{Polar2D-UncNet} & 1.039\,M & 编码 $(48,H/4,W/4)$ + 聚焦 $(16,H/4,W/4)$ & 借鉴 \texttt{LightStereo}\cite{guo2025lightstereo} 用 2D 沙漏替代 3D 聚合；加入 Sobel/Laplacian 聚焦支路与异方差不确定度头 \\
-M3：\texttt{Polar2D-GRU} & 1.130\,M & 局部 5 点相关采样 $\to$ 4 步视差序列 & 在 M2 上加入 4 步 \texttt{ConvGRU}\cite{lipson2021raft} 循环细化模块，改善边缘与弱纹理区域连续性 \\
-M4：\texttt{PolarStereo-MicroNet} & 0.776\,M & 双输入 $\to$ $(\hat{d},\hat{b})$ 双输出 (ONNX) & 压缩通道的 2 步轻量网络，结合 M3 高置信软蒸馏与光度 SSIM 自监督，兼顾密度与实时速度 \\
+\texttt{blockSize} & 5 & 匹配窗口大小（须为奇数）；增大更平滑但边缘变粗 \\
+\texttt{P1} / \texttt{P2} & 200 / 800 & 相邻视差小变化（$8\cdot bs^2$）与大变化（$32\cdot bs^2$）惩罚项 \\
+\texttt{disp12MaxDiff} & 1 & 左右视差一致性允许的最大像素差异 \\
+\texttt{uniquenessRatio} & 10 & 最优匹配代价相对次优匹配的最小优势百分比 \\
+\texttt{speckleWindowSize} / \texttt{Range} & 100 / 2 & 斑点噪声连通域面积阈值及域内最大视差差值 \\
+\texttt{mode} & \texttt{HH4} & 四方向全动态规划半全局代价聚合 \\
+\texttt{numDisparities} & 16 的倍数 & 按 \texttt{calib.txt} 的 \texttt{ndisp} 或默认 128 向上取整 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{多任务损失函数与训练配置}
-立体匹配网络联合优化四项损失：
+在具备可靠标定参数的普通针孔模型下，深度近似计算公式为：
 \begin{equation}
-\mathcal{L}_{\text{total}} = \sum_{k=1}^{K} \gamma^{K-k}\mathcal{L}_{k}(\hat{d}_k, d) + \lambda_{\text{kd}}\mathcal{L}_{\text{KD}} + \lambda_{\text{photo}}\mathcal{L}_{\text{photo}} + \lambda_{\text{s}}\mathcal{L}_{\text{smooth}}
+  z = \frac{f \cdot b}{d + d_{\text{offs}}},
 \end{equation}
-其中 $\gamma=0.8$ 为循环步衰减权重。末步主监督采用异方差 Laplace NLL，在离焦与低纹理困难区域输出更大的不确定度尺度 $\hat{b}_i$，降低噪声像素对主干梯度的影响：
-\begin{equation}
-\mathcal{L}_{\text{NLL}} = \frac{1}{|M|}\sum_{i\in M}\left(\frac{\rho(|\hat{d}_i - d_i|)}{\hat{b}_i + \epsilon_0} + \log(\hat{b}_i + \epsilon_0)\right)
-\end{equation}
-蒸馏项 $\mathcal{L}_{\text{KD}}$ 按教师不确定度权重 $w_i=\exp(-0.35\hat{b}_i^T)$ 执行 Smooth L1 对齐；光度项 $\mathcal{L}_{\text{photo}}$ 由 $0.85\,\text{DSSIM} + 0.15\,L_1$ 组成。
+其中 $f$ 为焦距（像素），$b$ 为基线，$d_{\text{offs}}$ 为主点水平偏移。对于近远心显微光路及存在物镜畸变的系统，该式仅用于演示相对深度趋势，微米级绝对高度仍需标准台阶与重复测量标定。
+
+\subsection{模块二：最小 CNN 帧质量分类网络}
+\texttt{MinimalQualityCNN} 将左、右 RGB 图像各自缩放至 $128\times128$ 并归一化至 $[0,1]$，随后沿通道维拼接为 $6\times128\times128$ 张量输入。与仅看单张左图的 3 通道网络相比，6 通道拼接允许首层卷积同时感知左右曝光差异、极线错位和偏振串扰鬼影。网络共包含 \textbf{24,305 个可训练参数}，具体结构如表~\ref{tab:cnn_arch} 所示。
 
 \begin{table}[H]
 \centering
-\caption{深度立体匹配与帧质量检测训练超参数配置}
+\caption{\texttt{MinimalQualityCNN} 网络结构与张量维度}
+\label{tab:cnn_arch}
 \small
-\begin{tabularx}{\textwidth}{p{3.6cm} p{4.2cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{l c c X}
 \toprule
-超参数 / 配置项 & 设定值 & 选择说明 \\
+\textbf{层名称} & \textbf{关键超参} & \textbf{输出尺寸} & \textbf{作用} \\
 \midrule
-计算设备与精度 & RTX 5070 Laptop (8\,GB)，AMP FP16 & 减少显存占用并加快 2D 卷积与 GRU 计算 \\
-优化器与学习率调度 & \texttt{AdamW}（wd=$10^{-4}$），\texttt{OneCycleLR} & 预热 12\%，峰值 lr=$1.5\text{--}1.6\times10^{-3}$ \\
-批大小 / 训练轮数 & \texttt{batch\_size=8}，M1/M2: 50\,ep，M3/M4: 60\,ep & 每轮 240 个局部 Patch；按验证集 \texttt{Shelves/Teddy} 最优 EPE 选权重 \\
-梯度裁剪与正则 & \texttt{max\_norm=1.0}，\texttt{Dropout=0.25}（CNN） & 稳定 NLL 训练初期梯度并抑制过拟合 \\
-损失权重 & $\lambda_{\text{kd}}=0.45, \lambda_{\text{photo}}=0.15, \lambda_{\text{s}}=0.04$ & 平衡真值监督、蒸馏与平滑正则 \\
-随机种子 & 主种子 42；M3/M4/E4 复跑 42/2025/2026 & 报告多次运行均值与标准差 \\
+输入层 & RGB 双图拼接 & $6\times128\times128$ & 联合表示左右亮度、纹理与对齐关系 \\
+卷积块 1 & Conv(6$\to$16, $k$=3, $s$=2)+BN+ReLU & $16\times64\times64$ & 提取颜色、亮度与基础边缘特征 \\
+卷积块 2 & Conv(16$\to$32, $k$=3, $s$=2)+BN+ReLU & $32\times32\times32$ & 提取模糊、错位与局部纹理变化 \\
+卷积块 3 & Conv(32$\to$64, $k$=3, $s$=2)+BN+ReLU & $64\times16\times16$ & 组合更大感受野的空间退化模式 \\
+全局平均池化 & \texttt{AdaptiveAvgPool2d(1)} & $64\times1\times1$ & 汇总整幅图像特征响应并压缩参数 \\
+分类头 & Flatten + Dropout(0.2) + Linear(64$\to$1) & 1 & 输出异常 logit，经 Sigmoid 得概率 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+训练采用带正类权重（\texttt{pos\_weight=1.5}）的 \texttt{BCEWithLogitsLoss}、\texttt{Adam} 优化器（学习率 $1\times10^{-3}$，权重衰减 $1\times10^{-4}$）、余弦退火调度（\texttt{CosineAnnealingLR}），每折训练 50 轮，批大小 32，并按验证集损失选取最优权重。训练期施加保几何对称增强（同步垂直翻转，或左右图互换并同步水平翻转）。此外，本文实现了数学等价的 \texttt{Conv2d+BatchNorm2d} 权重融合导出（\texttt{minimal\_quality\_cnn\_weights.npz}），使离线桌面端无需依赖庞大的 PyTorch 运行库即可完成毫秒级推理。
+
+\subsection{三态联合质量门控决策}
+在端到端推理中，系统依次执行两道质量门控：
+\begin{lstlisting}[language=Python]
+if cnn_probability > quality_threshold:
+    status = "CNN 判定为异常，建议重新采集"
+    depth = None
+elif sgbm_valid_ratio < min_valid_ratio:
+    status = "视差有效区域过少，结果不可信"
+    depth = None
+else:
+    status = "允许进行视差或深度分析"
+    depth = estimate_pinhole_depth(disparity, calib)
+\end{lstlisting}
+其中 \texttt{quality\_threshold = 0.50} 由 5 折分组交叉验证 OOF 概率在精确率 $\ge 0.88$ 约束下最大化 $F_2$ 指标确定（偏重异常召回率）；\texttt{min\_valid\_ratio = 0.25} 为课程演示经验初值。两者均非真实显微光路标定得到的最优工程阈值。
 
 % ============================== 第4章 ==============================
 \section{实验结果分析与模型性能对比}
 
-本章在独立测试集、退化仿真工况与课题组实拍样本上开展 E1--E6 六组实验，结果汇总如下。
-
-\subsection{E1：精度与推理速度对比}
-表~\ref{tab:e1} 与图~\ref{fig:e1} 给出了 3 种传统基线、4 代深度模型及 ONNX Runtime 在独立测试集（\texttt{Adirondack}、\texttt{Pipes}、\texttt{Recycle}）上的对比指标。
+\subsection{实验一：SGBM 参数与后处理对比}
+表~\ref{tab:sgbm_res} 与图~\ref{fig:sgbm} 汇总了三组 SGBM 配置在 Middlebury v3 \texttt{trainingQ} 全部 15 个场景及 3 个独立测试场景上的实测结果。
 
 \begin{table}[H]
 \centering
-\caption{E1 独立测试集立体匹配精度、覆盖率与延迟对比}
-\label{tab:e1}
+\caption{三种 SGBM 配置在 Middlebury v3 \texttt{trainingQ} 上的定量对比}
+\label{tab:sgbm_res}
 \small
-\begin{tabular}{lccccccc}
+\begin{tabular}{l c c c c c c}
 \toprule
-模型 / 引擎 & 参数量 & EPE(all) & EPE(nocc) & Bad-3 & 覆盖率 & 延迟 (ms) & 吞吐 (pairs/s) \\
+\textbf{配置} & \textbf{全15 EPE} & \textbf{nocc EPE} & \textbf{Bad-3} & \textbf{有效率} & \textbf{耗时} & \textbf{独立3测 EPE} \\
+ & (px) $\downarrow$ & (px) $\downarrow$ & (\%) $\downarrow$ & (\%) $\uparrow$ & (ms) $\downarrow$ & (px) $\downarrow$ \\
 \midrule
-StereoBM & -- & 1.892 & 1.265 & 8.09\% & 61.6\% & 13.16 & 76.0 \\
-StereoSGBM-Default & -- & 1.519 & 0.960 & 7.54\% & 75.2\% & 155.51 & 6.4 \\
-StereoSGBM-Filtered & -- & 0.994 & 0.714 & 5.02\% & 58.8\% & 79.64 & 12.6 \\
-M1 Corr3D-Stereo & 0.454M & 3.304 & 2.441 & 22.12\% & 100.0\% & 16.78 & 59.6 \\
-M2 Polar2D-UncNet & 1.039M & 4.418 & 3.746 & 33.81\% & 100.0\% & 22.44 & 44.6 \\
-M3 Polar2D-GRU & 1.130M & 4.343 & 3.755 & 32.39\% & 100.0\% & 33.64 & 29.7 \\
-\textbf{M4 PolarStereo-MicroNet} & 0.776M & 4.859 & 4.269 & 38.95\% & 100.0\% & 27.85 & 35.9 \\
-M4 ONNX (CPU) & 0.776M & 4.859 & 4.269 & 38.95\% & 100.0\% & 111.89 & 8.9 \\
+SGBM-HH4 (bs=5, 默认) & 1.764 & 1.313 & 9.49 & 75.3 & 158.5 & 1.271 \\
+SGBM-HH4 (bs=7) & 1.952 & 1.451 & 10.43 & 75.9 & 160.0 & 1.422 \\
+SGBM-Filtered (HH4+LRC+中值) & 1.348 & 1.023 & 7.03 & 63.5 & 353.0 & 0.995 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{\figpath/fig03_e1_pareto_frontier.png}
-\caption{E1 独立测试集精度–延迟分布（384×512 分辨率）。绿色区域表示满足 $\ge 30$\,pairs/s（$\le 33.3$\,ms）的实时区间。}
-\label{fig:e1}
+\includegraphics[width=0.96\textwidth]{\figpath/fig03_sgbm_benchmark.png}
+\caption{SGBM 参数与后处理对比：15 场景均值柱状图及 Adirondack 视差彩图可视化}
+\label{fig:sgbm}
 \end{figure}
 
-\begin{keybox}[E1 结果分析]
-\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
-  \item \textbf{吞吐与覆盖率}：\texttt{SGBM-Default} 延迟为 155.5\,ms（6.4\,pairs/s），有效像素覆盖率为 75.2\%（空洞率 24.8\%）。\textbf{M4 PolarStereo-MicroNet} 实现 100\% 稠密预测，延迟 \textbf{27.85\,ms（35.9\,pairs/s）}，较 \texttt{SGBM-Default} 提速 \textbf{5.6$\times$}；\texttt{M1 Corr3D-Stereo} 吞吐达 59.6\,pairs/s。
-  \item \textbf{稀疏与稠密误差机理差异}：在纹理充足的 Middlebury 非遮挡区，\texttt{SGBM} 主动丢弃了 24.8\%--41.2\% 的困难像素，因此在保留像素上取得更低误差（0.99--1.52\,px）。深度模型在 10 个训练场景下对 100\% 像素输出估计，整体 EPE 为 3.30--4.86\,px；而在\textbf{遮挡边界}分层中，\texttt{M3 Polar2D-GRU}（8.62\,px）较 \texttt{SGBM-Default}（14.98\,px）误差降低 \textbf{42.4\%}。
-  \item \textbf{ONNX 导出精度}：\texttt{polarstereo\_micro.onnx}（3.12\,MB，opset 17）与 PyTorch 输出的最大视差偏差为 \textbf{0.00002\,px}，纯 CPU 延迟为 114.1\,ms。
+实验现象与理论预期一致：（1）将匹配窗口从 \texttt{blockSize=5} 增大至 7 后，有效像素比例小幅提升 0.6 个百分点，但边缘位置变粗，全 15 场景 EPE 从 1.764\,px 升至 1.952\,px；（2）引入左右一致性检查（LRC）与 $3\times3$ 中值滤波后，遮挡与误匹配噪点被有效剔除，全 15 场景 EPE 降至 1.348\,px、Bad-3 降至 7.03\%，代价是有效率降至 63.5\% 且双向匹配耗时约翻倍。
+
+\subsection{实验二：最小 CNN 5 折分组交叉验证与消融对比}
+表~\ref{tab:cnn_res} 与图~\ref{fig:cnn} 展示了 6 通道双目 \texttt{MinimalQualityCNN}、3 通道单目消融（仅输入左图）与传统 \texttt{valid\_ratio < 10\%} 单阈值规则的对比结果。
+
+\begin{table}[H]
+\centering
+\caption{帧质量检测 5 折 \texttt{StratifiedGroupKFold} $\times$ 3 种子对比结果（450 对合成标签）}
+\label{tab:cnn_res}
+\small
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{方法} & \textbf{参数量} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{准确率} & \textbf{召回率} & \textbf{F1} \\
+\midrule
+MinimalQualityCNN (6通道双目) & 24,305 & 0.9754$\pm$0.0067 & 0.9767 & 94.6\% & 92.0\% & 0.9316 \\
+MinimalQualityCNN-LeftOnly (3通道单目) & 23,873 & 0.8718$\pm$0.0108 & 0.8789 & 78.9\% & 80.0\% & 0.7526 \\
+RuleBaseline (valid\_ratio < 0.10) & -- & 0.6917 & 0.6300 & 60.4\% & 1.1\% & 0.0220 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{\figpath/fig04_cnn_evaluation.png}
+\caption{最小 CNN 5 折分组交叉验证：损失曲线、ROC 对比、混淆矩阵与 6 类退化召回率}
+\label{fig:cnn}
+\end{figure}
+
+结合图~\ref{fig:cnn}(d) 的分项召回率可以清楚看到结构设计的作用：
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{6 通道双目拼接的必要性}：去掉右图通道后，3 通道单目 CNN 的 ROC-AUC 从 0.9754 下降至 0.8718。在单帧可见退化（如欠曝、过曝）上两者接近，但在依赖双图比较的\textbf{图像错帧}（73.3\% $\to$ 20.0\%）与\textbf{曝光失衡}（100.0\% $\to$ 80.0\%）上，6 通道拼接优势明显。
+  \item \textbf{相比单阈值规则的提升}：仅靠 \texttt{SGBM valid\_ratio < 10\%} 规则只能检测几乎完全失配的极端画面，在 450 对样本上召回率仅为 1.1\%；而最小 CNN 能够直接识别欠曝、过曝、离焦与曝光失衡等虽仍有部分有效视差但实际已失真的退化帧。
+  \item \textbf{轻量部署一致性}：经 \texttt{Conv2d+BatchNorm2d} 数学融合导出的 NumPy 权重包与 PyTorch 原模型在测试样本上的最大概率误差仅为 \textbf{6.78e-08}，可无缝脱离 PyTorch 环境运行。
 \end{itemize}
-\end{keybox}
 
-\subsection{E2：组件消融、ConvGRU 收敛与训练曲线}
-表~\ref{tab:e2}、图~\ref{fig:e2_ab} 和图~\ref{fig:e2_curve} 展示了各模块消融、\texttt{ConvGRU} 第 1$\to$4 步迭代变化、不确定度稀疏化曲线（AUSE）以及训练/验证误差曲线。
+\subsection{实验三：正常/异常帧视差对比与联合门控验证}
+图~\ref{fig:gate} 展示了独立测试场景 \texttt{Pipes} 在正常、欠曝、高斯模糊、A/B 错帧平移与偏振串扰+混合退化下的 SGBM 视差图与门控判决结果。在全部 3 组独立测试场景（\texttt{Adirondack}、\texttt{Pipes}、\texttt{Recycle}）构成的 21 个测试样例（3 正常 + 18 合成异常）中，联合门控实现\textbf{正常帧全部放行（3/3），异常帧拦截 17/18}。唯一漏检样本为 \texttt{Recycle} 场景的高斯模糊帧（异常概率 0.4838，低于阈值 0.50 仅 0.0162），表明在严苛质量门控场景下可结合验证集代价函数适度下调工作阈值。值得注意的是，对于欠曝与过曝退化帧，SGBM 仍能输出 68\%--73\% 的“表观有效视差”，但其中包含大量失真值；第一道 CNN 门成功在进入深度输出前将其拦截。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{\figpath/fig05_normal_vs_abnormal_gate.png}
+\caption{正常帧与异常帧（欠曝、高斯模糊、错帧平移、偏振串扰）的 SGBM 视差对比与门控状态}
+\label{fig:gate}
+\end{figure}
+
+\subsection{实验四：真实显微图像定性检查}
+在课题组提供的 3 组真实显微图像（均无真值深度）上运行联合门控的结果见表~\ref{tab:real} 与图~\ref{fig:real}。
 
 \begin{table}[H]
 \centering
-\caption{E2 核心组件消融实验定量结果（独立测试集）}
-\label{tab:e2}
+\caption{真实显微图像定性检测与异常拦截结果（无深度真值）}
+\label{tab:real}
 \small
-\begin{tabular}{lccccc}
+\begin{tabular}{l c c c c l}
 \toprule
-变体名称 & 参数量 (M) & EPE(all) & EPE(nocc) & Bad-3 (\%) & AUSE ($\downarrow$) \\
+\textbf{样本} & \textbf{尺寸} & \textbf{左右均差} & \textbf{CNN 异常概率} & \textbf{SGBM 有效率} & \textbf{联合门控判定} \\
 \midrule
-M2-L1 (无不确定度头) & 1.038 & 5.384 & 4.899 & 46.01 & 0.3074 \\
-M2-NoFocus (无聚焦支路) & 1.023 & 4.052 & 3.333 & 28.61 & 0.2330 \\
-M2-Full (聚焦+异方差NLL) & 1.039 & 4.418 & 3.746 & 33.81 & 0.4089 \\
-M3-GRU (4步循环细化) & 1.130 & 4.343 & 3.755 & 32.39 & 0.2198 \\
-M4-NoKD (无教师蒸馏) & 0.776 & 4.844 & 4.207 & 36.96 & 0.7477 \\
-M4-NoPhoto (无光度自监督) & 0.776 & 4.466 & 3.852 & 35.60 & 0.4728 \\
-M4-Full (蒸馏+光度+2步GRU) & 0.776 & 4.859 & 4.269 & 38.95 & 0.5518 \\
+feather\_01 & 612x512 & 0.78 & 0.9952 & 0.0\% & CNN 判定为异常，建议重新采集 \\
+feather\_02 & 612x512 & 0.79 & 0.9952 & 0.0\% & CNN 判定为异常，建议重新采集 \\
+dark\_abnormal\_01 & 612x512 & 0.89 & 0.9890 & 3.6\% & CNN 判定为异常，建议重新采集 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{\figpath/fig04_e2_ablation_gru_ause.png}
-\caption{E2 消融与不确定度分析：（a）组件消融对比；（b）ConvGRU 第 1$\to$4 步迭代 EPE 变化；（c）置信度稀疏化误差曲线。}
-\label{fig:e2_ab}
+\includegraphics[width=0.88\textwidth]{\figpath/fig06_real_micro_demo.png}
+\caption{真实显微图像左右帧差异分析、CNN 异常概率与 SGBM 有效率定性检查}
+\label{fig:real}
 \end{figure}
+
+如表~\ref{tab:real} 所示，3 组实拍样品的左右帧像素平均绝对差仅为 0.78--0.89（满量程 255），几乎完全重合，说明该批旧版实拍数据未形成有效双视角视差切换；对应的 SGBM 有效率仅 0.0\%--3.6\%，且 CNN 以 0.9890--0.9952 的高概率将其全部拦截并提示重新采集。在桌面端客户端中（图~\ref{fig:ui}），正常放行、异常告警与退化对比均能即时响应。
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\textwidth]{\figpath/fig05_e2_training_curves.png}
-\caption{M1--M4 训练损失与验证集整图 EPE 收敛曲线（主种子 42）。}
-\label{fig:e2_curve}
+\includegraphics[width=0.48\textwidth]{\figpath/ui_normal_accepted.png}\hfill
+\includegraphics[width=0.48\textwidth]{\figpath/ui_real_micro_alert.png}
+\caption{离线桌面端运行截图：左为测试集正常放行，右为真实显微暗帧异常拦截告警}
+\label{fig:ui}
 \end{figure}
-
-\subsection{E3：光学退化压力测试}
-在独立测试集上分别扫描液晶偏振串扰 $\epsilon\in[0,0.35]$、高斯离焦 $\sigma\in[0,6]$\,px、左右曝光比 $[1.0,1.85]$ 以及无纹理明场灰块占比 $[0,50\%]$，结果见图~\ref{fig:e3}。在\textbf{重度偏振串扰（$\epsilon=0.35$）}下，\texttt{SGBM-Default} 的 EPE 升至 \textbf{16.4\,px}，而 \texttt{M3/M4} 为 \textbf{6.8\,px}（降低 \textbf{58\%}）。在\textbf{严重曝光失衡（1.85$\times$）}下，\texttt{SGBM-Default} 误差为 \textbf{9.9\,px}，\texttt{M3} 为 \textbf{5.4\,px}（降低 \textbf{45\%}）。在无失真或轻度离焦条件下，稀疏 SGBM 凭借丢弃困难像素仍保持较低的局部误差。
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.96\textwidth]{\figpath/fig06_e3_optical_stress.png}
-\caption{E3 四类显微光学退化条件下的误差变化曲线。}
-\label{fig:e3}
-\end{figure}
-
-\subsection{E4：A/B 帧质量检测 8 模型对比与特征归因}
-表~\ref{tab:e4} 与图~\ref{fig:e4} 汇总了 8 类质检模型在 \texttt{StereoQuality-Real}（225 对样本、12 个场景族）上 5 折 \texttt{StratifiedGroupKFold} $\times 3$ 种子的验证结果。
-
-\begin{table}[H]
-\centering
-\caption{E4 帧质量检测 8 模型 5 折场景族交叉验证对比（3 种子均值）}
-\label{tab:e4}
-\small
-\begin{tabular}{lcccccc}
-\toprule
-模型名称 & ROC-AUC & PR-AUC & Macro-F1 & Precision & Recall & Accuracy (\%) \\
-\midrule
-LogisticRegression & 0.9958 & 0.9945 & 0.9722 & 0.967 & 0.967 & 97.3 \\
-RBF-SVM & 0.9910 & 0.9882 & 0.8747 & 0.767 & 0.989 & 87.6 \\
-MLPClassifier & 0.9905 & 0.9877 & 0.9274 & 0.864 & 0.978 & 92.9 \\
-HistGradientBoosting & 0.9856 & 0.9754 & 0.9495 & 0.916 & 0.967 & 95.1 \\
-RandomForest & 0.9682 & 0.9492 & 0.7954 & 0.669 & 0.967 & 79.6 \\
-IsolationForest & 0.9295 & 0.9261 & 0.7805 & 0.678 & 0.867 & 78.2 \\
-Quality-CNN & 0.8560 & 0.8468 & 0.7614 & 0.721 & 0.722 & 77.0 \\
-RuleBaseline & 0.5833 & 0.5000 & 0.5342 & 1.000 & 0.167 & 66.7 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.97\textwidth]{\figpath/fig07_e4_quality_benchmark.png}
-\caption{E4 帧质量检测 8 模型性能对比、ROC 曲线、混淆矩阵及阈值权衡曲线。}
-\label{fig:e4}
-\end{figure}
-
-单阈值规则 \texttt{RuleBaseline}（\texttt{validRatio<10\%}）在过曝、离焦和曝光失衡样本上漏检较多，ROC-AUC 为 0.5833；无监督 \texttt{IsolationForest} 的 AUC 为 0.9295；基于 16 维物理特征的监督模型均超过 0.968，其中 \texttt{LogisticRegression} 取得最高 AUC（0.9958），7 类故障诊断准确率为 \textbf{94.2\%（Macro-F1 = 0.9404）}。图~\ref{fig:e4_interp} 给出了置换特征重要性、PCA/t-SNE 降维分布与 \texttt{Quality-CNN} 的 Grad-CAM 显著性热图。
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{\figpath/fig08_e4_interpretability.png}
-\caption{E4 特征与决策分析：（a）Top-10 特征置换重要性；（b）PCA 与（c）t-SNE 聚类投影；（d）Quality-CNN Grad-CAM 热图。}
-\label{fig:e4_interp}
-\end{figure}
-
-\subsection{E5：分层误差、跨尺度与 ETH3D 泛化测试}
-图~\ref{fig:e5} 展示了 3 组独立测试场景的视差预测、置信度掩码与分层误差（全有效区、非遮挡区、遮挡边界、强边缘 Top15\% 和低纹理 Bot30\%）。表~\ref{tab:e5} 列出了 Middlebury H 半分辨率与 ETH3D Two-View 跨数据集零样本测试结果。
-
-\begin{table}[H]
-\centering
-\caption{E5 分层误差、Middlebury H 跨尺度与 ETH3D 泛化结果 (EPE, px)}
-\label{tab:e5}
-\small
-\begin{tabular}{lccccc}
-\toprule
-模型 & 全区(all) & 非遮挡(nocc) & 低纹理(Bot30\%) & Middlebury H & ETH3D 零样本 \\
-\midrule
-StereoSGBM-Default & 1.519 & 0.960 & 1.663 & 1.554 & 1.828 \\
-M3 Polar2D-GRU & 4.343 & 3.755 & 5.490 & 4.371 & 16.582 \\
-M4 PolarStereo-MicroNet & 4.859 & 4.269 & 5.864 & 4.888 & 11.363 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{\figpath/fig09_e5_stratified_and_middlebury.png}
-\caption{独立测试集（Adirondack / Pipes / Recycle）预测视差、置信度掩码与分层误差对比。}
-\label{fig:e5}
-\end{figure}
-
-\subsection{E6：真实 LCPG 显微实拍测试与异常排查}
-图~\ref{fig:e6} 展示了模型在课题组 3 对实拍显微图像上的推理结果、质检状态与吞吐对比。
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{\figpath/fig10_e6_real_micro_transfer.png}
-\caption{E6 真实 LCPG 显微实拍零样本测试结果、质检状态与 384×512 吞吐对比。}
-\label{fig:e6}
-\end{figure}
-
-\begin{techbox}[实拍样本排查结果]
-实拍样本统计显示，\texttt{feather\_01} 与 \texttt{feather\_02} 的左右图平均绝对像素差为 \textbf{0.44}，ORB 特征匹配水平位移中位数为 \textbf{0.0\,px}，导致 \texttt{SGBM-Default} 有效视差占比为 \textbf{0.0\%}；全暗帧 \texttt{dark\_abnormal\_01} 则因暗噪声产生 5.0\% 伪匹配。检查旧工程 \texttt{SingleCamPlus} 配置文件后确认，三份配置中 \texttt{control.enabled} 均为 \texttt{false}，未向液晶驱动板下发 L/R 切换指令。帧质量检测模型将全暗帧与未切换羽毛图均标记为拦截状态（风险概率 $p=1.00$）。
-\end{techbox}
-
-\subsection{ONNX 跨平台部署、C++ 上位机桥接与离线推理链路}
-为便于将算法集成至 LCPG 3D 显微上位机，本文构建了“ONNX opset-17 导出 $\to$ C++ 接口桥接 $\to$ 离线桌面推理客户端”部署流程：
-
-\begin{enumerate}[leftmargin=2em,itemsep=3pt]
-  \item \textbf{ONNX 导出与动态分辨率处理}：\texttt{M4 PolarStereo-MicroNet}（0.776\,M 参数）连同不确定度输出头导出为 \texttt{polarstereo\_micro.onnx}（\textbf{3.12\,MB}，opset 17）。输入支持动态维度 $(B,3,H,W)$，预处理时边缘复制填充至 16 的倍数，推理后裁剪回原尺寸。PyTorch 与 ONNX Runtime 的最大视差绝对误差为 \textbf{0.00002\,px}，纯 CPU（$384\times512$）延迟为 \textbf{114.1\,ms}，CUDA GPU 延迟为 \textbf{27.85\,ms（35.9\,pairs/s）}。
-  \item \textbf{C++ 接口桥接层}：在 \texttt{02\_代码/cpp\_bridge/} 中实现 \texttt{OnnxStereoMatcher} 类，函数签名与上位机 \texttt{SingleCamPro/StereoMatcher.h} 保持一致（表~\ref{tab:cpp_bridge}），可直接替换原 \texttt{StereoSGBM} 调用，并扩展输出置信度图 $c=\exp(-\alpha\hat{b})$ 及告警码 \texttt{QualityAlertCode}。
-  \item \textbf{离线桌面推理客户端}：基于 ONNX Runtime 与 \texttt{quality\_gate.joblib} 打包为独立可执行程序，集成双视图质检与 7 类病因概率显示、BM/SGBM/M4 ONNX 对比、置信度门控三维相对高度点云与剖面采样，以及偏振串扰 $\epsilon$/离焦 $\sigma$/曝光比/错帧偏移四维仿真模块。
-\end{enumerate}
-
-\begin{table}[H]
-\centering
-\caption{C++ ONNX 桥接类 \texttt{OnnxStereoMatcher} 接口规范}
-\label{tab:cpp_bridge}
-\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.45cm} >{\raggedright\arraybackslash}p{3.85cm} >{\raggedright\arraybackslash}X}
-\toprule
-接口签名 & 关键参数 / 输出 & 功能说明 \\
-\midrule
-\texttt{configure}\newline\texttt{(const DepthConfig\&)} & \texttt{onnxModelPath}, \texttt{gratingPeriodUm}, \texttt{confThreshold}, \texttt{useCudaIfAvailable} & 加载 ONNX 会话并选择 CUDA/CPU Provider；兼容原有视差与 \texttt{swapLR} 参数 \\
-\texttt{compute}\newline\texttt{(L, R, color, disp, valid)} & \texttt{cv::Mat} BGR 双视图 $\to$ 伪彩深度、\texttt{CV\_32F} 视差、有效率 & 与 \texttt{SingleCamPro/StereoMatcher::compute} 签名一致 \\
-\texttt{computeWithConfidence}\newline\texttt{(..., conf, valid, alert)} & 同步输出像素置信度图 $c\in[0,1]$ 与 \texttt{QualityAlertCode} & 依据异方差尺度 $\hat{b}$ 过滤飞点，并返回欠曝/过曝/离焦/低置信告警码 \\
-\bottomrule
-\end{tabularx}
-\end{table}
 
 % ============================== 第5章 ==============================
 \section{项目总结与改进建议}
 
 \subsection{工作总结}
-本项目围绕 LCPG 单光路 3D 显微系统完成了数据清洗、传统基线、8 模型帧质量检测、四代立体匹配网络、ONNX 导出及 C++ 接口桥接实现，主要结论如下：
+本文围绕液晶偏振单光路 3D 显微系统的 A/B 帧质检与视差计算需求，将系统精简重构为职责清晰、可独立运行并串联闭环的最小双模块方案，主要完成：
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
-  \item \textbf{评估协议修正}：修复了 Middlebury \texttt{.pfm} 比例因子解析错误，并将 3 对同场景变体按物理场景族归并，采用 5 折 \texttt{StratifiedGroupKFold} 与 3 场景独立测试集开展评测。
-  \item \textbf{速度与鲁棒性提升}：\texttt{M4 PolarStereo-MicroNet} 以 0.776\,M 参数达到 \textbf{35.9\,pairs/s} 的稠密推理速率（较 \texttt{SGBM-Default} 提速 5.6$\times$）；\texttt{M3 Polar2D-GRU} 的不确定度校准最优（AUSE=0.2198），在遮挡边界（-42.4\%）、重度串扰（-58\%）与曝光失衡（-45\%）条件下误差低于传统 SGBM。
-  \item \textbf{质检与异常排查}：16 维物理特征分类器 ROC-AUC 达 0.9958，7 类故障诊断准确率 94.2\%；在实拍数据中排查出旧采集配置 \texttt{control.enabled=false} 未触发偏振切换的问题，并同步拦截全暗帧与未切换帧。
+  \item 修正 Middlebury v3 \texttt{.pfm} 文件头解析问题并建立按物理场景族归并的无泄漏划分协议；
+  \item 实现可配置的 \texttt{StereoSGBM} 模块（\texttt{HH4} 默认配置与可选 LRC+中值滤波），完成 15 场景定量评测与针孔深度近似换算；
+  \item 实现仅含 24,305 个参数的 6 通道 \texttt{MinimalQualityCNN}，在 5 折分组交叉验证中取得 ROC-AUC = 0.9754，并完成与 3 通道单目消融及单阈值规则的对比；
+  \item 通过三态联合质量门控串联两个模块，在独立测试集与真实显微实拍样品上均完成了拦截验证，并交付包含融合 NumPy 推理的免安装离线桌面客户端。
 \end{enumerate}
 
-\subsection{实验范围与待完善工作}
-\begin{itemize}[leftmargin=2em,itemsep=2pt]
-  \item \textbf{微米级绝对高度标定}：单光路虚拟视点等效基线与远心畸变尚未完成标准台阶板标定，当前系统输出相对视差与三维形貌。
-  \item \textbf{同步采集实拍数据集扩充}：在开启 L/R 驱动同步后，需要采集更多带参考真值的真实显微样本，用于域自适应微调与跨样本评估。
-  \item \textbf{C++ 桥接模块联合编译测试}：后续需在具备 Qt 与 Pylon SDK 的实验室上位机环境中完成 \texttt{cpp\_bridge} 的编译与连续采集压测。
-\end{itemize}
-
-\subsection{后续改进路线}
-\begin{table}[H]
-\centering
-\caption{后续四项改进方向与实施方案}
-\small
-\begin{tabularx}{\textwidth}{p{0.9cm} p{3.6cm} >{\raggedright\arraybackslash}X}
-\toprule
-序号 & 改进方向 & 实施方案与预期效果 \\
-\midrule
-1 & 绝对微米高度标定 & 在启用 L/R 同步的 \texttt{SingleCamPro} 上拍摄已知高度微米台阶与网格板，拟合映射 $z = g(d, \Lambda)$，实现微米级高度测量 \\
-2 & TensorRT FP16/INT8 加速 & 将 \texttt{polarstereo\_micro.onnx} 编译为 TensorRT 引擎，配合薄液晶盒与 120\,fps 相机将吞吐提升至 60\,pairs/s \\
-3 & 实拍域自适应微调 & 采集百对透射/反射显微样品（生物组织、光栅、金属划痕），引入测试时光度自适应（TTA）与少量质检标注微调 \\
-4 & 偏振物理先验融合 & 结合偏振度（DoP）与多档光栅周期先验构造增强代价体，降低透明物体与镜面高光区域的匹配歧义 \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\subsection{当前局限与改进路线}
+结合实验结果与工程边界，当前方案仍存在三点明确局限，对应后续可执行改进方向：
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{合成标签与真实故障域差异}：当前 CNN 训练依赖程序合成退化。后续应在修复液晶切换控制后，采集包含真实离焦、灰尘、暗帧、过曝与串扰的显微图像，并由人工复核建立真实标注集以重新微调网络与门控阈值。
+  \item \textbf{图像错帧召回率仍有提升空间}：当前最小 CNN 在 6 类退化中对“图像错帧”的召回率相对最低（73.3\%），原因是 $128\times128$ 缩放后小幅度平移不明显。后续可将输入分辨率提升至 $192\times192$，或在轻量特征上补充左右帧互相关偏移特征。
+  \item \textbf{绝对微米级高度标定缺失}：针孔公式 $z=f\cdot b/(d+d_{\text{offs}})$ 不能直接替代近远心显微光路标定。后续需结合标准台阶高度块、重复测量统计与畸变校正，建立像素视差至微米高度的实测映射曲线。
+\end{enumerate}
 
 % ============================== 参考文献 ==============================
-\clearpage
 \begin{thebibliography}{9}
-\bibitem{scharstein2014high} Scharstein D, Hirschmüller H, Kitajima Y, et al. High-Resolution Stereo Datasets with Subpixel-Accurate Ground Truth[C]. German Conference on Pattern Recognition (GCPR), 2014: 31--42.
-\bibitem{schops2017multi} Schöps T, Schönberger J L, Galliani S, et al. A Multi-View Stereo Benchmark with High-Resolution Images and Multi-Camera Videos[C]. IEEE CVPR, 2017: 3260--3269.
-\bibitem{lipson2021raft} Lipson L, Teed Z, Deng J. RAFT-Stereo: Multilevel Recurrent Field Transforms for Stereo Matching[C]. International Conference on 3D Vision (3DV), 2021: 218--227.
-\bibitem{xu2023igev} Xu G, Wang X, Ding X, Yang X. Iterative Geometry Encoding Volume for Stereo Matching[C]. IEEE CVPR, 2023: 21919--21928.
-\bibitem{guo2025lightstereo} Guo X, Zhang C, Nie J, et al. LightStereo: Channel Boost Is All Your Need for Efficient 2D Cost Aggregation[C]. IEEE ICRA, 2025.
-\bibitem{wen2025foundation} Wen B, Trepte M, Aribido J, et al. FoundationStereo: Zero-Shot Stereo Matching[C]. IEEE CVPR, 2025.
-\bibitem{ramirez2022booster} Ramirez P Z, Tosi F, Poggi M, et al. Open Challenges in Deep Stereo: The Booster Dataset[C]. IEEE CVPR, 2022: 21168--21178.
-\bibitem{selvaraju2017gradcam} Selvaraju R R, Cogswell M, Das A, et al. Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization[C]. IEEE ICCV, 2017: 618--626.
+\bibitem{scharstein2014} Scharstein D, Hirschm{\"u}ller H, Kitajima Y, et al. High-resolution stereo datasets with subpixel-accurate ground truth[C]//Proceedings of the German Conference on Pattern Recognition (GCPR). 2014: 31--42.
+\bibitem{hirschmuller2008} Hirschm{\"u}ller H. Stereo processing by semiglobal matching and mutual information[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2008, 30(2): 328--341.
+\bibitem{he2015} He K, Zhang X, Ren S, et al. Deep residual learning for image recognition[C]//Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR). 2016: 770--778.
+\bibitem{ioffe2015} Ioffe S, Szegedy C. Batch normalization: Accelerating deep network training by reducing internal covariate shift[C]//Proceedings of the International Conference on Machine Learning (ICML). 2015: 448--456.
+\bibitem{opencv} Bradski G. The OpenCV library[J]. Dr. Dobb's Journal of Software Tools, 2000, 25(11): 120--123.
 \end{thebibliography}
 
-% ============================== 附录 A ==============================
+% ============================== 附录 ==============================
 \appendix
 \section{代码目录结构与复现指令}
-本项目源代码、配置文件、导出模型、评测日志与测试脚本位于 \texttt{02\_代码/} 目录，可在 Python 3.12 与 PyTorch CUDA 环境下复现：
-\begin{lstlisting}[language=bash,basicstyle=\ttfamily\scriptsize,aboveskip=6pt,belowskip=4pt]
-# 1. 运行传统 BM / SGBM 立体匹配基线（12/3 物理场景族划分）
-python 02_代码/src/sgbm_baseline.py --root <MiddEval3> --subset trainingQ --split test --save-depth
+\begin{lstlisting}[language=bash]
+# 02_代码/src/ 核心文件
+#   io_utils.py              PFM 无损解码、12 场景族防泄漏划分、评估与可视化
+#   stereo_matching_demo.py  SGBM 双目立体匹配、有效掩膜、LRC+中值与 15 景评测
+#   minimal_quality_cnn.py   MinimalQualityCNN 训练、5 折分组 CV、融合 NumPy 导出
+#   joint_pipeline.py        三态联合质量门控串联与端到端评估
+#   make_figures.py          生成本文全部 6 张 300 dpi 图表
+#   desktop_app.py           离线桌面推理客户端（支持免 PyTorch NumPy 后端）
 
-# 2. 训练与评测 A/B 帧质量检测 8 模型 5 折交叉验证（含 Grad-CAM 与实拍测试）
-python 02_代码/src/frame_quality.py --rebuild
-
-# 3. 训练 M1-M4 深度视差网络（主种子 42）
-python 02_代码/src/train_stereo.py --model m3_gru --epochs 60 --seed 42
-python 02_代码/src/train_stereo.py --model m4_micro --epochs 60 --teacher outputs/models/m3_gru_s42.pt
-
-# 4. 执行 E1-E6 全量评测、ONNX 导出校验与图表生成
-python 02_代码/src/eval_suite.py
-python 02_代码/src/make_figures.py
-
-# 5. 运行单元测试与启动离线桌面推理客户端
-pytest 02_代码/tests -v
-python 02_代码/src/desktop_app.py
+# 复现命令（在 02_代码/ 目录下执行）
+pip install -r requirements.txt
+python src/stereo_matching_demo.py --benchmark
+python src/minimal_quality_cnn.py --train
+python src/joint_pipeline.py --eval
+python src/make_figures.py
+pytest tests -v
+python src/desktop_app.py
 \end{lstlisting}
 
 \end{document}

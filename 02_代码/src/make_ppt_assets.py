@@ -144,12 +144,12 @@ def generate_all() -> None:
     # 左侧标签徽章（加宽右边界确保文字不贴边）
     d.rounded_rectangle((72, 92, 476, 132), radius=18, fill=(20, 184, 166, 52), outline=(94, 234, 212, 160), width=2)
     d.text((94, 100), "LCPG 3D MICROSCOPY  ·  REAL-TIME AI", font=_font(17, bold=True), fill=(94, 234, 212, 255))
-    d.text((70, 158), "PolarStereo-Micro AI", font=_font(68, bold=True), fill=(248, 250, 255, 255))
-    d.text((74, 256), "面向液晶偏振单光路 3D 显微系统的多任务立体感知与智能质检平台", font=_font(25, bold=False), fill=(203, 218, 238, 245))
-    d.text((74, 304), "Focus-Cue 2D Stereo · ConvGRU · Heteroscedastic Uncertainty · ONNX · Quality Gate", font=_font(19, bold=False), fill=(148, 172, 206, 235))
+    d.text((70, 158), "PolarStereo-Micro", font=_font(68, bold=True), fill=(248, 250, 255, 255))
+    d.text((74, 256), "SGBM 双目立体匹配与最小 CNN 帧质量分类联合门控系统", font=_font(26, bold=False), fill=(203, 218, 238, 245))
+    d.text((74, 304), "MinimalQualityCNN (24K Params) · StereoSGBM HH4 · Three-State Quality Gate · Offline Desktop", font=_font(19, bold=False), fill=(148, 172, 206, 235))
 
     # 底部四枚技术特性标签
-    pills = ["12/3 Zero-Leakage", "4-Step ConvGRU", "8-Model Quality Gate", "ONNX · C++ Bridge"]
+    pills = ["12/3 Family Split", "24,305-Param CNN", "SGBM HH4 + LRC", "Three-State Gate"]
     px_cur = 74
     for p_txt in pills:
         pw = len(p_txt) * 11 + 36

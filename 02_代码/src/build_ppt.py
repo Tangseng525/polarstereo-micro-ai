@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""PolarStereo-Micro AI —— 17 页技术汇报 PPT 生成脚本（大字号加粗版）。
+"""PolarStereo-Micro —— 12 页精简双模块技术汇报 PPT 生成脚本（大字号加粗版）。
 
-要点：
-1. 17 页（≤20 页），完整讲清「应用场景与原理 → 三大问题与 AI 方法 → 实验与部署」；
-2. 第 2–17 页右下角统一页码位置、Consolas 字体与 14pt 加粗字号；
-3. 正文编号引用 [1]–[8] 与第 16 页参考文献一一对应；
-4. 所有数值动态读取 outputs/metrics/*.json。
+特点：
+- 严格 12 页（≤20 页），完整覆盖文档流程：背景原理 → 总体流程 → 数据 → SGBM → 最小 CNN → 联合门控 → 三组实验 → 结论/文献 → 角色分工；
+- 第 2–12 页统一右下角页码（Consolas 14pt Bold），每页背景不重复交替轮换；
+- 编号引用 [1]–[5] 与第 11 页参考文献一一对应；
+- 全篇无个人信息，第 12 页仅列角色与职责，不介绍 UI 样式。
 """
 
 from __future__ import annotations
@@ -30,7 +30,6 @@ SUBMIT_DIR = ROOT / "提交"
 PPT_DIR.mkdir(parents=True, exist_ok=True)
 SUBMIT_DIR.mkdir(parents=True, exist_ok=True)
 
-# ------------------------------------------------------------------ 色彩与字体
 FONT_ZH = "Microsoft YaHei"
 FONT_NUM = "Bahnschrift"
 FONT_MONO = "Consolas"
@@ -38,29 +37,26 @@ FONT_MONO = "Consolas"
 NAVY = RGBColor(0x0F, 0x29, 0x42)
 INK_DARK = RGBColor(0xF8, 0xFA, 0xFF)
 BODY_DARK = RGBColor(0xDC, 0xE7, 0xF5)
-MUTED_DARK = RGBColor(0xA3, 0xB8, 0xD1)
-BODY_LT = RGBColor(0x26, 0x38, 0x4B)
+BODY_LT = RGBColor(0x1E, 0x29, 0x3B)
 MUTED_LT = RGBColor(0x47, 0x55, 0x69)
 TEAL = RGBColor(0x0D, 0x94, 0x88)
 TEAL_LT = RGBColor(0x5E, 0xEA, 0xD4)
 VIOLET = RGBColor(0x6D, 0x28, 0xD9)
 VIOLET_LT = RGBColor(0xC4, 0xB5, 0xFD)
-ROSE = RGBColor(0xE1, 0x1D, 0x48)
-ROSE_GOLD = RGBColor(0xF4, 0x72, 0xB6)
+ROSE = RGBColor(0xBE, 0x12, 0x3C)
 AMBER = RGBColor(0xD9, 0x77, 0x06)
 AMBER_LT = RGBColor(0xFC, 0xD3, 0x4D)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-GLASS_DK = RGBColor(0x11, 0x21, 0x42)
-GLASS_DK_ALT = RGBColor(0x18, 0x2C, 0x52)
-GLASS_LT = RGBColor(0xFF, 0xFF, 0xFF)
-SOFT_TEAL_BG = RGBColor(0xEE, 0xFB, 0xF8)
-SOFT_VIOLET_BG = RGBColor(0xF5, 0xF3, 0xFF)
-SOFT_ROSE_BG = RGBColor(0xFF, 0xF1, 0xF4)
-BORDER_LT = RGBColor(0xC8, 0xD7, 0xE6)
+GLASS_DK = RGBColor(0x11, 0x22, 0x42)
+SOFT_TEAL = RGBColor(0xEC, 0xFD, 0xF5)
+SOFT_VIOLET = RGBColor(0xF5, 0xF3, 0xFF)
+SOFT_AMBER = RGBColor(0xFF, 0xFB, 0xEB)
+SOFT_ROSE = RGBColor(0xFF, 0xF1, 0xF2)
+BORDER_LT = RGBColor(0xCB, 0xD5, 0xE1)
 BORDER_DK = RGBColor(0x33, 0x52, 0x80)
 
 SW, SH = 13.333, 7.5
-ML = 0.62
+ML = 0.58
 CW = SW - 2 * ML
 
 prs = Presentation()
@@ -75,11 +71,11 @@ def _bg(slide, filename: str) -> None:
         slide.shapes.add_picture(str(p), Inches(0), Inches(0), Inches(SW), Inches(SH))
 
 
-def _rect(slide, x, y, w, h, fill: RGBColor, line: RGBColor | None = None, line_pt: float = 1.1, rounded: bool = True):
+def _rect(slide, x, y, w, h, fill: RGBColor, line: RGBColor | None = None, line_pt: float = 1.2, rounded: bool = True):
     st = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
     sh = slide.shapes.add_shape(st, Inches(x), Inches(y), Inches(w), Inches(h))
     if rounded:
-        sh.adjustments[0] = 0.08
+        sh.adjustments[0] = 0.07
     sh.fill.solid()
     sh.fill.fore_color.rgb = fill
     if line is not None:
@@ -98,14 +94,16 @@ def _text(slide, x, y, w, h, text: str, size: float = 18, color: RGBColor = NAVY
     tf.word_wrap = True
     tf.vertical_anchor = valign
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Pt(2)
-    p = tf.paragraphs[0]
-    p.alignment = align
-    r = p.add_run()
-    r.text = text
-    r.font.name = font
-    r.font.size = Pt(size)
-    r.font.bold = bold
-    r.font.color.rgb = color
+    for i, line in enumerate(text.split("\n")):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align
+        p.space_after = Pt(3)
+        r = p.add_run()
+        r.text = line
+        r.font.name = font
+        r.font.size = Pt(size)
+        r.font.bold = bold
+        r.font.color.rgb = color
     return tb
 
 
@@ -121,394 +119,334 @@ def _pic_fit(slide, path: Path, x: float, y: float, w: float, h: float) -> None:
     slide.shapes.add_picture(str(path), Inches(ox), Inches(oy), Inches(nw), Inches(nh))
 
 
-def _header(slide, page_num: int, total: int, kicker: str, title: str, dark: bool = False) -> None:
-    acc = TEAL_LT if dark else TEAL
-    ink = INK_DARK if dark else NAVY
-    mut = MUTED_DARK if dark else MUTED_LT
-
-    _rect(slide, ML, 0.36, 0.60, 0.065, acc, rounded=False)
-    _text(slide, ML + 0.72, 0.21, 6.8, 0.34, kicker.upper(), size=14, color=acc, bold=True, font=FONT_MONO)
-    _text(slide, ML, 0.54, CW, 0.66, title, size=34, color=ink, bold=True)
-
-    # 统一页码：第 2–17 页固定右下角、Consolas 字体、14pt 加粗
-    _rect(slide, ML, 6.90, CW, 0.018, BORDER_DK if dark else BORDER_LT, rounded=False)
-    _text(slide, ML, 6.98, 7.6, 0.36, "PolarStereo-Micro AI  ·  液晶偏振 3D 显微立体感知与智能质检",
-          size=12, color=mut, bold=True)
-    _text(slide, SW - ML - 1.6, 6.96, 1.6, 0.38, f"{page_num:02d} / {total:02d}",
-          size=14, color=acc, bold=True, font=FONT_MONO, align=PP_ALIGN.RIGHT)
+def _header(slide, kicker: str, title: str, page_num: int, total: int = 12, dark: bool = False) -> None:
+    kc = TEAL_LT if dark else TEAL
+    tc = INK_DARK if dark else NAVY
+    lc = BORDER_DK if dark else BORDER_LT
+    pc = BODY_DARK if dark else MUTED_LT
+    _text(slide, ML, 0.28, CW - 1.5, 0.32, kicker, size=14, color=kc, bold=True, font=FONT_MONO)
+    _text(slide, ML, 0.58, CW - 0.2, 0.60, title, size=29, color=tc, bold=True)
+    _rect(slide, ML, 1.24, CW, 0.025, lc, rounded=False)
+    # 统一右下角页码：位置、Consolas 字体、14pt 加粗
+    _text(slide, SW - 1.55, SH - 0.52, 0.98, 0.35, f"{page_num:02d} / {total:02d}",
+          size=14, color=pc, bold=True, font=FONT_MONO, align=PP_ALIGN.RIGHT)
 
 
-def _kpi_card(
-    slide, x, y, w, h, label: str, value: str, sub: str, acc: RGBColor,
-    dark: bool = False, compact: bool = False,
-    label_pt: float | None = None, val_pt: float | None = None, sub_pt: float | None = None,
-) -> None:
-    bg = GLASS_DK if dark else GLASS_LT
-    bd = BORDER_DK if dark else BORDER_LT
-    _rect(slide, x, y, w, h, bg, line=bd, line_pt=1.2)
-    _rect(slide, x + 0.16, y + 0.01, w - 0.32, 0.055, acc, rounded=False)
+def _badge(slide, x, y, w, h, value: str, label: str, accent: RGBColor, dark: bool = True) -> None:
+    bg = GLASS_DK if dark else WHITE
+    bd = accent
+    _rect(slide, x, y, w, h, bg, bd, line_pt=1.8)
+    _text(slide, x + 0.1, y + 0.18, w - 0.2, 0.58, value, size=31, color=accent, bold=True, font=FONT_NUM, align=PP_ALIGN.CENTER)
+    _text(slide, x + 0.1, y + 0.80, w - 0.2, 0.36, label, size=14.5, color=BODY_DARK if dark else BODY_LT, bold=True, align=PP_ALIGN.CENTER)
 
-    if compact:
-        l_sz = label_pt or 15.5
-        v_sz = val_pt or 30
-        s_sz = sub_pt or 14
-        _text(slide, x + 0.18, y + 0.14, w - 0.36, 0.34, label,
-              size=l_sz, color=MUTED_DARK if dark else MUTED_LT, bold=True)
-        _text(slide, x + 0.18, y + 0.48, w - 0.36, 0.56, value,
-              size=v_sz, color=acc, bold=True, font=FONT_NUM)
-        _text(slide, x + 0.18, y + h - 0.44, w - 0.36, 0.36, sub,
-              size=s_sz, color=BODY_DARK if dark else BODY_LT, bold=True)
-    else:
-        l_sz = label_pt or 17
-        v_sz = val_pt or 36
-        s_sz = sub_pt or 15
-        _text(slide, x + 0.22, y + 0.18, w - 0.44, 0.38, label,
-              size=l_sz, color=MUTED_DARK if dark else MUTED_LT, bold=True)
-        _text(slide, x + 0.22, y + 0.58, w - 0.44, 0.68, value,
-              size=v_sz, color=acc, bold=True, font=FONT_NUM)
-        _text(slide, x + 0.22, y + 1.28, w - 0.44, max(0.42, h - 1.44), sub,
-              size=s_sz, color=BODY_DARK if dark else BODY_LT, bold=True)
+
+def _table(slide, x, y, w, h, rows: list[list[str]], col_widths: list[float], font_sz: float = 15, hdr_bg: RGBColor = NAVY):
+    tbl = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w), Inches(h)).table
+    for ci, cw in enumerate(col_widths):
+        tbl.columns[ci].width = Inches(cw)
+    for ri, row in enumerate(rows):
+        for ci, val in enumerate(row):
+            cell = tbl.cell(ri, ci)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.fill.solid()
+            if ri == 0:
+                cell.fill.fore_color.rgb = hdr_bg
+            elif ri % 2 == 1:
+                cell.fill.fore_color.rgb = WHITE
+            else:
+                cell.fill.fore_color.rgb = RGBColor(0xF1, 0xF5, 0xF9)
+            tf = cell.text_frame
+            tf.word_wrap = True
+            tf.margin_left = tf.margin_right = Pt(6)
+            tf.margin_top = tf.margin_bottom = Pt(3)
+            p = tf.paragraphs[0]
+            p.alignment = PP_ALIGN.LEFT if ci == 0 and ri > 0 else PP_ALIGN.CENTER
+            r = p.add_run()
+            r.text = val
+            r.font.name = FONT_ZH
+            r.font.size = Pt(font_sz if ri > 0 else font_sz + 0.5)
+            r.font.bold = (ri == 0 or ci == 0)
+            r.font.color.rgb = WHITE if ri == 0 else BODY_LT
 
 
 def main() -> None:
-    e1 = json.loads((MET / "e1_stereo_pareto.json").read_text(encoding="utf-8"))
-    e4 = json.loads((MET / "e4_quality_cv.json").read_text(encoding="utf-8"))
+    sg = json.loads((MET / "sgbm_benchmark.json").read_text(encoding="utf-8"))
+    cn = json.loads((MET / "cnn_quality_cv.json").read_text(encoding="utf-8"))
+    jt = json.loads((MET / "joint_pipeline_eval.json").read_text(encoding="utf-8"))
 
-    t1 = {r["model"]: r for r in e1["table"]}
-    sg = t1["StereoSGBM-Default"]
-    m1 = t1["M1 Corr3D-Stereo"]
-    m2 = t1["M2 Polar2D-UncNet"]
-    m3 = t1["M3 Polar2D-GRU"]
-    m4 = t1["M4 PolarStereo-MicroNet"]
-    onnx_i = e1["onnx_export"]
-    best_q = e4["summary_table"][0]
-    rule_q = next(r for r in e4["summary_table"] if r["model"] == "RuleBaseline")
-    mc = e4["multiclass_7way"]
-    speedup = sg["latency_ms"] / max(m4["latency_ms"], 0.1)
+    s0, s7, sf = sg["summary_table"][0], sg["summary_table"][1], sg["summary_table"][2]
+    c6, c3, cr = cn["summary_table"][0], cn["summary_table"][1], cn["summary_table"][2]
+    ts = jt["test_summary"]
 
-    TOTAL = 17
+    # ==================== 01 封面 ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_hero_prism.png")
+    _rect(sl, ML, 1.32, 4.35, 0.44, RGBColor(0x0D, 0x4E, 0x4F), TEAL_LT, line_pt=1.3)
+    _text(sl, ML + 0.14, 1.36, 4.1, 0.36, "LCPG 3D MICROSCOPY · AI COURSE PROJECT", size=12.5, color=TEAL_LT, bold=True, font=FONT_MONO)
+    _text(sl, ML, 2.02, 9.2, 1.05, "PolarStereo-Micro", size=58, color=INK_DARK, bold=True, font=FONT_NUM)
+    _text(sl, ML, 3.12, 9.6, 0.95, "SGBM 双目立体匹配与最小 CNN\n帧质量分类联合门控系统", size=31, color=TEAL_LT, bold=True)
+    _text(sl, ML, 4.38, 8.8, 0.45, "职责解耦 · 轻量化可解释 · 端到端闭环验证", size=20, color=BODY_DARK, bold=True)
 
-    # ============================================================ P1: 封面
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_hero_prism.png")
-    _rect(s, 0.72, 1.38, 4.65, 0.48, GLASS_DK, line=TEAL_LT, line_pt=1.2)
-    _text(s, 0.88, 1.45, 4.35, 0.34, "LCPG 3D MICROSCOPY  ·  AI PROJECT", size=14.5, color=TEAL_LT, bold=True, font=FONT_MONO)
-    _text(s, 0.70, 2.12, 8.5, 1.18, "PolarStereo-Micro AI", size=58, color=INK_DARK, bold=True, font=FONT_NUM)
-    _text(s, 0.72, 3.38, 8.4, 1.08, "面向液晶偏振单光路 3D 显微系统的\n多任务立体感知与智能质检平台", size=28, color=TEAL_LT, bold=True)
-    _rect(s, 0.72, 4.72, 2.4, 0.06, ROSE_GOLD, rounded=False)
-    _text(s, 0.72, 5.02, 8.1, 0.50, "PolarStereo-Micro AI 项目组  ｜  2026 年 12 月", size=20, color=BODY_DARK, bold=True)
-    _text(s, 0.72, 5.60, 8.4, 0.44, "聚焦先验 · ConvGRU · 异方差不确定度 · 知识蒸馏 · ONNX / C++", size=17, color=MUTED_DARK, bold=True)
+    bw = 2.82
+    gap = 0.25
+    by = 5.42
+    _badge(sl, ML, by, bw, 1.30, f"{s0['all15_epe']:.3f} px", "SGBM 默认 15 景 EPE", TEAL_LT)
+    _badge(sl, ML + bw + gap, by, bw, 1.30, f"{c6['roc_auc_mean']:.4f}", "最小 CNN 分组 CV AUC", VIOLET_LT)
+    _badge(sl, ML + 2 * (bw + gap), by, bw, 1.30, f"{cn['params_6ch']:,}", "CNN 可训练参数量", AMBER_LT)
+    _badge(sl, ML + 3 * (bw + gap), by, bw, 1.30, f"{ts['abnormal_rejected']}/{ts['abnormal_total']}", "独立测试异常拦截", RGBColor(0xFB, 0x71, 0x85))
 
-    for idx_k, (lbl, val, sub, acc) in enumerate([
-        ("独立测试集 EPE", f"{m4['epe_all']:.3f} px", "Adirondack / Pipes / Recycle", TEAL_LT),
-        ("384×512 实时吞吐", f"{m4['fps_pairs']:.1f} FPS", f"延迟 {m4['latency_ms']:.2f} ms · 100% 稠密", VIOLET_LT),
-        ("质检最优 ROC-AUC", f"{best_q['roc_auc_mean']:.3f}", "5 折场景族交叉验证", ROSE_GOLD),
-    ]):
-        _kpi_card(s, 9.48, 1.50 + idx_k * 1.62, 3.22, 1.44, lbl, val, sub, acc,
-                  dark=True, compact=True, label_pt=16, val_pt=34, sub_pt=14)
+    # ==================== 02 应用场景与成像原理 ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_porcelain_a.png")
+    _header(sl, "01 / BACKGROUND", "应用场景与单光路 3D 显微成像原理", 2)
 
-    # ============================================================ P2: 应用场景与成像原理
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_a.png")
-    _header(s, 2, TOTAL, "01 · Background & Principle", "应用场景与单光路 3D 显微成像原理", dark=False)
+    _rect(sl, ML, 1.58, 5.85, 4.10, WHITE, TEAL, line_pt=1.8)
+    _text(sl, ML + 0.28, 1.78, 5.3, 0.46, "观测场景与传统显微局限", size=22, color=TEAL, bold=True)
+    _text(sl, ML + 0.28, 2.38, 5.3, 3.0,
+          "• 适用：生物微结构、微纳光栅、材料表面。\n"
+          "• 普通二维镜：仅记录强度，丢失深度信息。\n"
+          "• 双光路体视镜：体积大，视场易不重合。\n"
+          "• 共聚焦扫描仪：成本高，难实时动态观测。",
+          size=17.5, color=BODY_LT, bold=True)
 
-    # 左卡：应用场景与传统局限
-    _rect(s, ML, 1.48, 5.86, 3.55, GLASS_LT, line=BORDER_LT, line_pt=1.3)
-    _rect(s, ML + 0.16, 1.49, 5.54, 0.055, ROSE, rounded=False)
-    _text(s, ML + 0.30, 1.76, 5.26, 0.48, "微观 3D 形貌观测需求", size=22, color=NAVY, bold=True)
-    _text(
-        s, ML + 0.30, 2.38, 5.26, 2.40,
-        "· 观测对象：生物微结构、微纳光栅\n  器件及材料表面划痕与台阶起伏\n\n"
-        "· 传统局限：普通显微镜无高度信息；\n  双光路体视镜体积大且光轴难对准；\n  共聚焦逐层扫描，无法实时观测",
-        size=17.5, color=BODY_LT, bold=True,
-    )
+    _rect(sl, ML + 6.32, 1.58, 5.85, 4.10, WHITE, VIOLET, line_pt=1.8)
+    _text(sl, ML + 6.60, 1.78, 5.3, 0.46, "LCPG 单光路分时双视角原理", size=22, color=VIOLET, bold=True)
+    _text(sl, ML + 6.60, 2.38, 5.3, 3.0,
+          "• 单物镜 + 偏振光栅正交分光（±1 级）。\n"
+          "• 电控液晶交替拍摄左（A）右（B）两帧。\n"
+          "• 由水平像素位移（视差 d）恢复相对高度。\n"
+          "• 针孔近似：z = f · b / (d + doffs)。",
+          size=17.5, color=BODY_LT, bold=True)
 
-    # 右卡：单光路 LCPG 成像原理
-    _rect(s, ML + 6.22, 1.48, 5.86, 3.55, GLASS_LT, line=BORDER_LT, line_pt=1.3)
-    _rect(s, ML + 6.38, 1.49, 5.54, 0.055, TEAL, rounded=False)
-    _text(s, ML + 6.52, 1.76, 5.26, 0.48, "单物镜液晶偏振分光原理", size=22, color=TEAL, bold=True)
-    _text(
-        s, ML + 6.52, 2.38, 5.26, 2.40,
-        "· 单物镜 + 单相机 + 液晶偏振光栅\n  （LCPG），无需双物镜双光路\n\n"
-        "· 左/右旋圆偏振光衍射至 +1/−1 级，\n  电控开关交替拍出左图(A)与右图(B)\n\n"
-        "· 计算水平像素视差 d → 恢复相对高度",
-        size=17.5, color=BODY_LT, bold=True,
-    )
+    _rect(sl, ML, 5.95, CW, 0.86, SOFT_TEAL, TEAL, line_pt=1.4)
+    _text(sl, ML + 0.25, 6.08, CW - 0.5, 0.60,
+          "核心问题：若 A/B 帧存在欠曝、过曝、离焦、错帧或串扰，直接匹配将输出大面积错误深度。",
+          size=17.5, color=NAVY, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    # 底部参数条
-    _rect(s, ML, 5.30, CW, 1.32, SOFT_TEAL_BG, line=TEAL, line_pt=1.2)
-    _text(s, ML + 0.30, 5.48, CW - 0.60, 0.38, "系统实测光学参数", size=19, color=NAVY, bold=True)
-    _text(
-        s, ML + 0.30, 5.96, CW - 0.60, 0.46,
-        "PG1: 72.6 μm (±0.84°) · PG2: 56.9 μm (±1.07°) · 横向分辨率 0.691–0.870 μm · 视差 5–36 px · 目标 ≥30 pairs/s",
-        size=14.5, color=BODY_LT, bold=True,
-    )
+    # ==================== 03 总体流程 ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_porcelain_b.png")
+    _header(sl, "02 / PIPELINE", "最简双模块串联流程与职责解耦", 3)
+    _rect(sl, ML, 1.50, CW, 4.55, WHITE, BORDER_LT, line_pt=1.4)
+    _pic_fit(sl, FIGS / "fig01_pipeline_architecture.png", ML + 0.14, 1.62, CW - 0.28, 4.30)
+    _rect(sl, ML, 6.20, CW, 0.64, SOFT_VIOLET, VIOLET, line_pt=1.3)
+    _text(sl, ML + 0.2, 6.26, CW - 0.4, 0.52,
+          "CNN 仅判“能否匹配”不预测深度；SGBM 仅算“像素视差”不解释故障，接口清晰可独立替换。",
+          size=17, color=NAVY, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    # ============================================================ P3: 三大问题与对应 AI 方法
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_b.png")
-    _header(s, 3, TOTAL, "02 · Problems & Methods", "三大核心问题与对应 AI 方法", dark=False)
+    # ==================== 04 数据与退化 ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_porcelain_c.png")
+    _header(sl, "03 / DATA & DEGRADATIONS", "数据来源、PFM 修正与 6 类合成退化 [1]", 4)
+    _rect(sl, ML, 1.48, CW, 4.42, WHITE, BORDER_LT, line_pt=1.3)
+    _pic_fit(sl, FIGS / "fig02_data_and_degradations.png", ML + 0.12, 1.56, CW - 0.24, 4.24)
+    _rect(sl, ML, 6.06, CW, 0.76, SOFT_AMBER, AMBER, line_pt=1.3)
+    _text(sl, ML + 0.2, 6.14, CW - 0.4, 0.60,
+          "修正 PFM scale=-1/255 字节序陷阱；变体同组归并为 12 物理场景族防泄漏。\n"
+          "注：450 对退化标签由程序合成，仅验证人工扰动识别能力，真实故障仍需实采标注。",
+          size=16.5, color=NAVY, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    cols = [
-        (
-            "01 · 采集坏帧诊断", ROSE, SOFT_ROSE_BG,
-            "高速切换易出暗帧、离焦、错帧与串扰；单阈值 validRatio < 10% 无法区分故障原因",
-            "16 维物理特征 + 8 模型质检\n自动拦截异常，识别 7 类故障",
-        ),
-        (
-            "02 · 实时稠密重建", TEAL, SOFT_TEAL_BG,
-            "SGBM 延迟 155 ms 且无纹理区空洞 25%；离线 IGEV [4] 仅 5 fps，无法实时显示",
-            "聚焦先验 + 2D 聚合[5] + GRU[3]\nM4：35.9 FPS，100% 稠密",
-        ),
-        (
-            "03 · 去飞点与部署", VIOLET, SOFT_VIOLET_BG,
-            "浅景深离焦区易出现假高度飞点，且缺少供上位机直接调用的实时推理接口",
-            "Laplace NLL 输出置信度滤噪\n+ ONNX 与 C++ 接口部署",
-        ),
+    # ==================== 05 模块一：SGBM ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_dark_sapphire.png")
+    _header(sl, "04 / MODULE 1 · SGBM", "SGBM 双目立体匹配原理与关键参数 [2][5]", 5, dark=True)
+
+    _table(sl, ML, 1.58, 7.65, 4.30, [
+        ["参数", "默认配置", "核心含义"],
+        ["blockSize", "5 (奇数)", "匹配窗口；越大越稳但边缘变粗"],
+        ["P1 / P2", "200 / 800", "小/大视差跳变平滑惩罚"],
+        ["disp12MaxDiff", "1 px", "左右视差一致性最大容差"],
+        ["uniquenessRatio", "10", "最优相对次优代价优势比例"],
+        ["speckleWin / Range", "100 / 2", "斑点噪声滤波窗口与容差"],
+        ["mode", "HH4", "四方向半全局动态规划聚合"],
+    ], [2.25, 1.70, 3.70], font_sz=16, hdr_bg=TEAL)
+
+    _rect(sl, ML + 8.0, 1.58, 4.17, 4.30, GLASS_DK, TEAL_LT, line_pt=1.6)
+    _text(sl, ML + 8.26, 1.82, 3.65, 0.44, "实现要点与深度公式", size=21, color=TEAL_LT, bold=True)
+    _text(sl, ML + 8.26, 2.40, 3.65, 3.25,
+          "• 整数视差除以 16 转浮点。\n"
+          "• 有效掩膜过滤 Inf / NaN /\n  ≤0 及越界值，置 NaN。\n"
+          "• 可选 LRC + 3×3 中值滤波。\n"
+          "• 针孔近似公式：\n  z = f · b / (d + doffs)\n"
+          "• 远心光路绝对高度需标定。",
+          size=17.5, color=BODY_DARK, bold=True)
+
+    _rect(sl, ML, 6.14, CW, 0.66, GLASS_DK, BORDER_DK, line_pt=1.2)
+    _text(sl, ML + 0.25, 6.22, CW - 0.5, 0.50,
+          "不依赖训练数据 · 运行可解释 · 适合作为课程作业的传统视觉基线",
+          size=19, color=TEAL_LT, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+    # ==================== 06 模块二：最小 CNN ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_dark_aurora.png")
+    _header(sl, "05 / MODULE 2 · MINIMAL CNN", "MinimalQualityCNN 结构与训练设置 [3][4]", 6, dark=True)
+
+    _table(sl, ML, 1.58, 7.65, 4.30, [
+        ["网络层", "输出尺寸", "作用"],
+        ["输入层（双图拼接）", "6×128×128", "联合观察曝光差/错帧/串扰"],
+        ["Conv1 + BN + ReLU", "16×64×64", "颜色、亮度与基础边缘"],
+        ["Conv2 + BN + ReLU", "32×32×32", "模糊、错位与局部纹理"],
+        ["Conv3 + BN + ReLU", "64×16×16", "大感受野空间退化组合"],
+        ["AdaptiveAvgPool2d(1)", "64×1×1", "全局特征汇总并压缩参数"],
+        ["Dropout(0.2)+Linear", "1 (logit)", "Sigmoid 输出异常概率"],
+    ], [2.95, 1.75, 2.95], font_sz=15.5, hdr_bg=VIOLET)
+
+    _rect(sl, ML + 8.0, 1.58, 4.17, 4.30, GLASS_DK, VIOLET_LT, line_pt=1.6)
+    _text(sl, ML + 8.26, 1.82, 3.65, 0.44, "训练与轻量化部署", size=21, color=VIOLET_LT, bold=True)
+    _text(sl, ML + 8.26, 2.40, 3.65, 3.25,
+          f"• 参数量：{cn['params_6ch']:,} 个\n"
+          "• 损失：带正类权重 BCE\n  (pos_weight = 1.5)\n"
+          "• 优化：Adam lr=1e-3,\n  weight_decay=1e-4\n"
+          "• 5 折分组 CV × 3 种子\n"
+          "• 融合 NumPy 推理导出：\n"
+          f"  最大概率差 {cn['numpy_export_max_prob_diff']:.2e}",
+          size=17.5, color=BODY_DARK, bold=True)
+
+    _rect(sl, ML, 6.14, CW, 0.66, GLASS_DK, BORDER_DK, line_pt=1.2)
+    _text(sl, ML + 0.25, 6.22, CW - 0.5, 0.50,
+          "仅 2.4 万参数即可在 CPU 快速运行，无需深度视差网、蒸馏或模型集成",
+          size=19, color=VIOLET_LT, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+    # ==================== 07 联合质量门控 ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_porcelain_a.png")
+    _header(sl, "06 / JOINT GATE", "双模块三态联合质量门控决策逻辑", 7)
+
+    cw3 = 3.82
+    gap3 = 0.34
+    cards = [
+        ("状态 A · CNN 拦截", f"p > {cn['selected_threshold']:.2f}", "CNN 判定为异常\n建议重新采集\n\ndepth = None\n（跳过深度输出）", ROSE, SOFT_ROSE),
+        ("状态 B · 有效视差过少", f"r < {cn['min_valid_ratio']:.2f}", "视差有效区域过少\n结果不可信\n\ndepth = None\n（拦截低覆盖误算）", AMBER, SOFT_AMBER),
+        ("状态 C · 合格放行", "p ≤ 0.50 且 r ≥ 0.25", "允许进行视差或深度分析\n\n输出视差图与有效率\n可选针孔近似深度 z", TEAL, SOFT_TEAL),
     ]
-    for i, (ctitle, acc, mbg, prob_txt, meth_txt) in enumerate(cols):
-        cx = ML + i * 4.10
-        cw_i = 3.88
-        _rect(s, cx, 1.48, cw_i, 5.14, GLASS_LT, line=acc, line_pt=1.4)
-        _rect(s, cx + 0.16, 1.49, cw_i - 0.32, 0.06, acc, rounded=False)
-        _text(s, cx + 0.24, 1.72, cw_i - 0.48, 0.44, ctitle, size=20, color=acc, bold=True)
+    for i, (ttl, cond, body, col, bg) in enumerate(cards):
+        cx = ML + i * (cw3 + gap3)
+        _rect(sl, cx, 1.66, cw3, 3.85, bg, col, line_pt=2.0)
+        _text(sl, cx + 0.22, 1.88, cw3 - 0.44, 0.45, ttl, size=21, color=col, bold=True, align=PP_ALIGN.CENTER)
+        _rect(sl, cx + 0.45, 2.44, cw3 - 0.90, 0.52, WHITE, col, line_pt=1.2)
+        _text(sl, cx + 0.48, 2.50, cw3 - 0.96, 0.40, cond, size=17.5, color=NAVY, bold=True, font=FONT_MONO, align=PP_ALIGN.CENTER)
+        _text(sl, cx + 0.24, 3.16, cw3 - 0.48, 2.1, body, size=18.5, color=BODY_LT, bold=True, align=PP_ALIGN.CENTER)
 
-        # 问题区
-        _text(s, cx + 0.24, 2.26, cw_i - 0.48, 0.34, "【面临问题】", size=15.5, color=MUTED_LT, bold=True)
-        _text(s, cx + 0.24, 2.64, cw_i - 0.48, 1.38, prob_txt, size=16.5, color=BODY_LT, bold=True)
+    _rect(sl, ML, 5.88, CW, 0.88, WHITE, NAVY, line_pt=1.5)
+    _text(sl, ML + 0.25, 5.96, CW - 0.5, 0.72,
+          f"阈值说明：quality_threshold = {cn['selected_threshold']:.2f} 来自 5 折合成验证集（精密约束 ≥0.88 下最大化 F2）；\n"
+          f"min_valid_ratio = {cn['min_valid_ratio']:.2f} 为演示经验初值。均非真实显微光路标定最优值。",
+          size=17, color=NAVY, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-        # 向下箭头
-        _text(s, cx + 0.24, 3.98, cw_i - 0.48, 0.44, "↓", size=28, color=acc, bold=True, align=PP_ALIGN.CENTER)
+    # ==================== 08 实验一：SGBM 评测 ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_porcelain_b.png")
+    _header(sl, "07 / EXPERIMENT 1 · SGBM", "SGBM 参数与后处理定量对比（Middlebury v3）", 8)
+    _rect(sl, ML, 1.48, CW, 4.46, WHITE, BORDER_LT, line_pt=1.3)
+    _pic_fit(sl, FIGS / "fig03_sgbm_benchmark.png", ML + 0.12, 1.56, CW - 0.24, 4.28)
+    _rect(sl, ML, 6.10, CW, 0.72, SOFT_TEAL, TEAL, line_pt=1.3)
+    _text(sl, ML + 0.2, 6.16, CW - 0.4, 0.60,
+          f"LRC + 中值滤波将全 15 景 EPE 从 {s0['all15_epe']:.3f} px 降至 {sf['all15_epe']:.3f} px（Bad-3 降至 {sf['all15_bad3']:.2f}%）；\n"
+          f"window=7（{s7['all15_epe']:.3f} px）边缘变粗，印证文档窗口权衡规律。",
+          size=17, color=NAVY, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-        # AI 方法区
-        _rect(s, cx + 0.18, 4.46, cw_i - 0.36, 1.94, mbg, line=acc, line_pt=1.0)
-        _text(s, cx + 0.32, 4.60, cw_i - 0.64, 0.34, "【AI 解决方法】", size=15.5, color=acc, bold=True)
-        _text(s, cx + 0.32, 4.98, cw_i - 0.64, 1.30, meth_txt, size=15, color=NAVY, bold=True)
+    # ==================== 09 实验二：最小 CNN ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_porcelain_c.png")
+    _header(sl, "08 / EXPERIMENT 2 · MINIMAL CNN", "5 折分组交叉验证：6 通道 vs 3 通道 vs 单阈值规则", 9)
+    _rect(sl, ML, 1.46, 8.20, 5.42, WHITE, BORDER_LT, line_pt=1.3)
+    _pic_fit(sl, FIGS / "fig04_cnn_evaluation.png", ML + 0.08, 1.54, 8.04, 5.26)
 
-    # ============================================================ P4: 系统架构
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_dark_sapphire.png")
-    _header(s, 4, TOTAL, "03 · Architecture", "双分支立体匹配与帧质量检测架构", dark=True)
-    _rect(s, ML, 1.32, CW, 4.66, WHITE, line=TEAL_LT, line_pt=1.5)
-    _pic_fit(s, FIGS / "fig01_system_architecture.png", ML + 0.12, 1.42, CW - 0.24, 4.46)
-    _text(s, ML, 6.18, CW, 0.50,
-          "上支路：聚焦梯度 + 2D 代价聚合 [5] + 4 步 ConvGRU [3] + Laplace NLL  ｜  下支路：16 维质检门",
-          size=18.5, color=TEAL_LT, bold=True, align=PP_ALIGN.CENTER)
+    _table(sl, ML + 8.44, 1.54, 3.73, 2.52, [
+        ["模型", "AUC", "召回率"],
+        ["6 通道 CNN", f"{c6['roc_auc_mean']:.4f}", f"{c6['recall_mean']*100:.1f}%"],
+        ["3 通道单目", f"{c3['roc_auc_mean']:.4f}", f"{c3['recall_mean']*100:.1f}%"],
+        ["SGBM 规则", f"{cr['roc_auc_mean']:.4f}", f"{cr['recall_mean']*100:.1f}%"],
+    ], [1.55, 1.12, 1.06], font_sz=15, hdr_bg=VIOLET)
 
-    # ============================================================ P5: 数据处理
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_c.png")
-    _header(s, 5, TOTAL, "04 · Data Preparation", "数据解码修正与场景族防泄漏划分", dark=False)
-    _rect(s, ML, 1.32, CW, 3.68, WHITE, line=BORDER_LT, line_pt=1.2)
-    _pic_fit(s, FIGS / "fig02_data_split_audit.png", ML + 0.10, 1.40, CW - 0.20, 3.52)
-    _kpi_card(s, ML, 5.20, 3.88, 1.50, "PFM 解码修正", "scale = -1/255", "仅表小端字节序，不缩放像素值", ROSE, compact=True)
-    _kpi_card(s, ML + 4.10, 5.20, 3.88, 1.50, "同场景变体归并", "15 组 → 12 族", "Motorcycle / Piano / Playtable 同组", VIOLET, compact=True)
-    _kpi_card(s, ML + 8.20, 5.20, 3.88, 1.50, "独立测试集划分 [1]", "12 开发 / 3 测试", "Adirondack · Pipes · Recycle", TEAL, compact=True)
+    _rect(sl, ML + 8.44, 4.30, 3.73, 2.56, SOFT_VIOLET, VIOLET, line_pt=1.5)
+    _text(sl, ML + 8.66, 4.48, 3.30, 0.42, "关键实验发现", size=20, color=VIOLET, bold=True)
+    _text(sl, ML + 8.66, 4.98, 3.30, 1.78,
+          "• 错帧召回：6ch 73% vs 3ch 20%\n"
+          "• 曝光失衡：6ch 100% vs 3ch 80%\n"
+          "• 欠曝/暗帧：6ch 100% 召回\n"
+          f"• 准确率 {c6['accuracy_mean']*100:.1f}% · F1 {c6['f1_mean']:.4f}",
+          size=16.5, color=BODY_LT, bold=True)
 
-    # ============================================================ P6: E1 对比
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_a.png")
-    _header(s, 6, TOTAL, "05 · Benchmark E1", "独立测试集精度与推理速度对比（E1）", dark=False)
-    _rect(s, ML, 1.32, CW, 3.70, WHITE, line=BORDER_LT, line_pt=1.2)
-    _pic_fit(s, FIGS / "fig03_e1_pareto_frontier.png", ML + 0.10, 1.40, CW - 0.20, 3.54)
-    _kpi_card(s, ML, 5.20, 2.90, 1.50, "M4 测试集 EPE", f"{m4['epe_all']:.3f} px", f"非遮挡区 {m4['epe_nocc']:.3f} px", TEAL, compact=True)
-    _kpi_card(s, ML + 3.06, 5.20, 2.90, 1.50, "M4 推理吞吐", f"{m4['fps_pairs']:.1f} FPS", f"延迟 {m4['latency_ms']:.2f} ms", VIOLET, compact=True)
-    _kpi_card(s, ML + 6.12, 5.20, 2.90, 1.50, "相对 SGBM 提速", f"{speedup:.1f} ×", "100% 稠密无空洞", AMBER, compact=True)
-    _kpi_card(s, ML + 9.18, 5.20, 2.90, 1.50, "ONNX 最大偏差", f"{onnx_i['max_abs_diff_disp']:.5f} px", f"体积 {onnx_i['onnx_size_mb']:.2f} MB", NAVY, compact=True, val_pt=26)
+    # ==================== 10 实验三：门控与真实显微 ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_porcelain_a.png")
+    _header(sl, "09 / EXPERIMENT 3 · GATE & REAL MICRO", "正常/异常视差对比与真实显微定性告警", 10)
+    _rect(sl, ML, 1.46, CW, 2.86, WHITE, BORDER_LT, line_pt=1.3)
+    _pic_fit(sl, FIGS / "fig05_normal_vs_abnormal_gate.png", ML + 0.10, 1.54, CW - 0.20, 2.70)
 
-    # ============================================================ P7: 网络演进
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_dark_aurora.png")
-    _header(s, 7, TOTAL, "06 · Model Evolution", "立体匹配网络结构演进（M1–M4）", dark=True)
-    mods = [
-        ("M1", "Corr3D-Stereo", f"{m1['params_m']:.2f}M", f"EPE {m1['epe_all']:.2f} px", "修正 stride=4\n3D 代价体基线", AMBER_LT),
-        ("M2", "Polar2D-UncNet", f"{m2['params_m']:.2f}M", f"EPE {m2['epe_all']:.2f} px", "2D 沙漏聚合 [5]\n聚焦支路 + NLL", RGBColor(0x60, 0xA5, 0xFA)),
-        ("M3", "Polar2D-GRU", f"{m3['params_m']:.2f}M", f"EPE {m3['epe_all']:.2f} px", "4 步 ConvGRU [3]\n迭代细化视差", VIOLET_LT),
-        ("M4", "MicroNet", f"{m4['params_m']:.2f}M", f"{m4['fps_pairs']:.0f} FPS", "高置信教师蒸馏\n+ 光度自监督", TEAL_LT),
-    ]
-    for i, (code, name, pm, stat, desc, acc) in enumerate(mods):
-        x = ML + i * 3.09
-        _rect(s, x, 1.72, 2.84, 4.46, GLASS_DK, line=acc, line_pt=1.5)
-        _text(s, x + 0.22, 1.98, 1.6, 0.62, code, size=34, color=acc, bold=True, font=FONT_NUM)
-        _text(s, x + 0.22, 2.68, 2.46, 0.48, name, size=21, color=INK_DARK, bold=True)
-        _text(s, x + 0.22, 3.24, 2.46, 0.40, f"参数量: {pm}", size=16, color=MUTED_DARK, bold=True, font=FONT_MONO)
-        _text(s, x + 0.22, 3.90, 2.46, 0.64, stat, size=30, color=acc, bold=True, font=FONT_NUM)
-        _text(s, x + 0.22, 4.82, 2.46, 1.08, desc, size=18, color=BODY_DARK, bold=True)
-        if i < 3:
-            _text(s, x + 2.82, 3.60, 0.29, 0.56, "›", size=34, color=TEAL_LT, bold=True, align=PP_ALIGN.CENTER)
+    _rect(sl, ML, 4.46, 6.20, 2.40, WHITE, BORDER_LT, line_pt=1.3)
+    _pic_fit(sl, FIGS / "fig06_real_micro_demo.png", ML + 0.10, 4.52, 6.00, 2.28)
 
-    # ============================================================ P8: E2 消融
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_b.png")
-    _header(s, 8, TOTAL, "07 · Ablation E2", "组件消融、ConvGRU 收敛与不确定度（E2）", dark=False)
-    _rect(s, ML, 1.36, CW, 4.18, WHITE, line=BORDER_LT, line_pt=1.2)
-    _pic_fit(s, FIGS / "fig04_e2_ablation_gru_ause.png", ML + 0.10, 1.46, CW - 0.20, 3.98)
-    _text(s, ML, 5.88, CW, 0.54,
-          "Laplace NLL 优于 L1  ·  ConvGRU 迭代 4.57 → 4.33 px  ·  M3 AUSE = 0.220",
-          size=19, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
+    _rect(sl, ML + 6.46, 4.46, 5.71, 2.40, SOFT_ROSE, ROSE, line_pt=1.5)
+    _text(sl, ML + 6.72, 4.64, 5.20, 0.42, "联合门控实测汇总", size=20.5, color=ROSE, bold=True)
+    _text(sl, ML + 6.72, 5.14, 5.20, 1.62,
+          f"• 独立测试集：正常放行 {ts['normal_accepted']}/{ts['normal_total']}，异常拦截 {ts['abnormal_rejected']}/{ts['abnormal_total']}。\n"
+          "• 唯一漏检：Recycle 模糊帧（p = 0.484）。\n"
+          "• 真实显微 3 组：左右均差 0.78–0.89，CNN\n"
+          "  概率 >0.989 全部拦截（有效率 0–3.6%）。",
+          size=15.5, color=BODY_LT, bold=True)
 
-    # ============================================================ P9: 训练曲线
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_c.png")
-    _header(s, 9, TOTAL, "08 · Training Curves", "多模型训练损失与验证误差收敛曲线", dark=False)
-    _rect(s, ML, 1.36, CW, 4.24, WHITE, line=BORDER_LT, line_pt=1.2)
-    _pic_fit(s, FIGS / "fig05_e2_training_curves.png", ML + 0.14, 1.46, CW - 0.28, 4.04)
-    _text(s, ML, 5.92, CW, 0.50,
-          "RTX 5070 FP16  ·  AdamW + OneCycleLR  ·  按验证集 Shelves / Teddy 选取最优权重",
-          size=18, color=BODY_LT, bold=True, align=PP_ALIGN.CENTER)
+    # ==================== 11 结论、局限与参考文献 ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_porcelain_b.png")
+    _header(sl, "10 / CONCLUSION & REFERENCES", "总结、改进方向与参考文献", 11)
 
-    # ============================================================ P10: E3 光学退化
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_a.png")
-    _header(s, 10, TOTAL, "09 · Optical Stress E3", "典型光学退化下的视差鲁棒性（E3）", dark=False)
-    _rect(s, ML, 1.32, CW, 5.26, WHITE, line=BORDER_LT, line_pt=1.2)
-    _pic_fit(s, FIGS / "fig06_e3_optical_stress.png", ML + 0.14, 1.42, CW - 0.28, 5.06)
+    _rect(sl, ML, 1.50, 5.85, 2.52, SOFT_TEAL, TEAL, line_pt=1.5)
+    _text(sl, ML + 0.24, 1.66, 5.37, 0.40, "核心结论", size=20.5, color=TEAL, bold=True)
+    _text(sl, ML + 0.24, 2.12, 5.37, 1.78,
+          "• 双模块闭环实现质检门控与视差计算。\n"
+          f"• 6 通道 CNN 达 AUC {c6['roc_auc_mean']:.4f}（2.4 万参数）。\n"
+          f"• SGBM 默认 {s0['all15_epe']:.3f} px，LRC 后 {sf['all15_epe']:.3f} px。",
+          size=16.5, color=BODY_LT, bold=True)
 
-    # ============================================================ P11: E4 帧质量检测
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_b.png")
-    _header(s, 11, TOTAL, "10 · Quality Gate E4", "A/B 帧质量检测 8 模型对比（E4）", dark=False)
-    _rect(s, ML, 1.32, 8.60, 5.26, WHITE, line=BORDER_LT, line_pt=1.2)
-    _pic_fit(s, FIGS / "fig07_e4_quality_benchmark.png", ML + 0.08, 1.40, 8.44, 5.10)
-    _kpi_card(s, 9.48, 1.36, 3.23, 1.60, "最优质检 AUC", f"{best_q['roc_auc_mean']:.4f}",
-              f"{best_q['model']} (5 折×3)", TEAL, compact=True, label_pt=16.5, val_pt=34, sub_pt=14.5)
-    _kpi_card(s, 9.48, 3.16, 3.23, 1.60, "现行规则 AUC", f"{rule_q['roc_auc_mean']:.4f}",
-              "validRatio < 10% 漏检率高", ROSE, compact=True, label_pt=16.5, val_pt=34, sub_pt=14.5)
-    _kpi_card(s, 9.48, 4.96, 3.23, 1.60, "7 类病因诊断", f"{mc['accuracy']*100:.1f}%",
-              f"Macro-F1 = {mc['macro_f1']:.3f}", VIOLET, compact=True, label_pt=16.5, val_pt=34, sub_pt=14.5)
+    _rect(sl, ML + 6.32, 1.50, 5.85, 2.52, SOFT_AMBER, AMBER, line_pt=1.5)
+    _text(sl, ML + 6.56, 1.66, 5.37, 0.40, "局限与后续改进", size=20.5, color=AMBER, bold=True)
+    _text(sl, ML + 6.56, 2.12, 5.37, 1.78,
+          "• 补充真实显微故障采集与人工复核标注。\n"
+          "• 提升输入分辨率以改善小位移错帧检出。\n"
+          "• 结合标准台阶标定建立微米级高度映射。",
+          size=17.5, color=BODY_LT, bold=True)
 
-    # ============================================================ P12: 可解释性
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_c.png")
-    _header(s, 12, TOTAL, "11 · Explainability", "质检特征归因、特征聚类与 Grad-CAM [8]", dark=False)
-    _rect(s, ML, 1.32, CW, 5.24, WHITE, line=BORDER_LT, line_pt=1.2)
-    _pic_fit(s, FIGS / "fig08_e4_interpretability.png", ML + 0.10, 1.42, CW - 0.20, 5.04)
+    _rect(sl, ML, 4.24, CW, 2.58, WHITE, BORDER_LT, line_pt=1.4)
+    _text(sl, ML + 0.26, 4.38, CW - 0.52, 0.36, "参考文献", size=19, color=NAVY, bold=True)
+    _text(sl, ML + 0.26, 4.78, CW - 0.52, 1.94,
+          "[1] Scharstein D, et al. High-resolution stereo datasets with subpixel-accurate ground truth. GCPR, 2014.\n"
+          "[2] Hirschmüller H. Stereo processing by semiglobal matching and mutual information. IEEE TPAMI, 2008.\n"
+          "[3] He K, et al. Deep residual learning for image recognition. CVPR, 2016.\n"
+          "[4] Ioffe S, Szegedy C. Batch normalization: Accelerating deep network training. ICML, 2015.\n"
+          "[5] Bradski G. The OpenCV library. Dr. Dobb's Journal, 2000.",
+          size=14.5, color=BODY_LT, bold=False)
 
-    # ============================================================ P13: E5 泛化
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_a.png")
-    _header(s, 13, TOTAL, "12 · Generalization E5", "独立测试集分层误差与跨域泛化（E5）[2]", dark=False)
-    _rect(s, ML, 1.32, CW, 5.26, WHITE, line=BORDER_LT, line_pt=1.2)
-    _pic_fit(s, FIGS / "fig09_e5_stratified_and_middlebury.png", ML + 0.10, 1.40, CW - 0.20, 5.10)
+    # ==================== 12 项目分工 ====================
+    sl = prs.slides.add_slide(BLANK)
+    _bg(sl, "bg_dark_sapphire.png")
+    _header(sl, "11 / TEAM ROLES", "项目角色分工（仅列职责）", 12, dark=True)
 
-    # ============================================================ P14: E6 实拍分析
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_dark_sapphire.png")
-    _header(s, 14, TOTAL, "13 · Real Microscopy E6", "真实显微图像测试与采集异常排查（E6）", dark=True)
-    _rect(s, ML, 1.32, 8.46, 5.26, WHITE, line=TEAL_LT, line_pt=1.3)
-    _pic_fit(s, FIGS / "fig10_e6_real_micro_transfer.png", ML + 0.08, 1.40, 8.30, 5.10)
-
-    _rect(s, 9.32, 1.36, 3.39, 2.50, GLASS_DK, line=AMBER_LT, line_pt=1.3)
-    _text(s, 9.54, 1.56, 2.95, 0.42, "实拍异常排查", size=20, color=AMBER_LT, bold=True)
-    _text(s, 9.54, 2.10, 2.95, 1.62,
-          "羽毛实拍左右像素差仅 0.44\n"
-          "dx = 0 px；旧配置中\n"
-          "control.enabled = false\n"
-          "未下发 L/R 切换指令。",
-          size=16, color=BODY_DARK, bold=True)
-
-    _rect(s, 9.32, 4.06, 3.39, 2.48, GLASS_DK, line=TEAL_LT, line_pt=1.3)
-    _text(s, 9.54, 4.26, 2.95, 0.42, "异常帧拦截结果", size=20, color=TEAL_LT, bold=True)
-    _text(s, 9.54, 4.80, 2.95, 1.58,
-          "· 全暗帧 → 拦截\n  p = 1.00（暗帧/欠曝）\n"
-          "· 未切换帧 → 拦截\n  p = 1.00（偏振串扰）",
-          size=16, color=INK_DARK, bold=True)
-
-    # ============================================================ P15: 核心原理与部署
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_dark_aurora.png")
-    _header(s, 15, TOTAL, "14 · Principles & Deployment", "核心建模原理与 ONNX / C++ 部署链路", dark=True)
-
-    _rect(s, ML, 1.36, 5.88, 3.60, GLASS_DK, line=TEAL_LT, line_pt=1.4)
-    _text(s, ML + 0.30, 1.60, 5.28, 0.46, "核心算法与概率建模", size=22, color=TEAL_LT, bold=True)
-    _text(
-        s, ML + 0.30, 2.22, 5.28, 2.58,
-        "1. 聚焦梯度支路：提取 Sobel 与 Laplacian\n   线索，提升浅景深边缘判别力\n"
-        "2. 异方差建模：Laplace NLL 输出尺度 b(x,y)\n   置信度 c = exp(−α·b) 自动滤除飞点\n"
-        "3. 蒸馏与自监督：M3 软标签加权对齐\n   配合 0.85·DSSIM + 0.15·L1 重投影",
-        size=16.5, color=BODY_DARK, bold=True,
-    )
-
-    _rect(s, ML + 6.20, 1.36, 5.88, 3.60, GLASS_DK, line=VIOLET_LT, line_pt=1.4)
-    _text(s, ML + 6.50, 1.60, 5.28, 0.46, "ONNX 导出与 C++ 接口桥接", size=22, color=VIOLET_LT, bold=True)
-    _text(
-        s, ML + 6.50, 2.22, 5.28, 2.58,
-        "1. ONNX opset-17：动态 (B,3,H,W) 输入\n   填充至 16 倍数后裁剪回原分辨率\n"
-        "2. C++ 接口兼容：匹配 StereoMatcher.h 的\n   configure / compute / 置信度扩展\n"
-        "3. 离线客户端：集成 ONNX Runtime 与质检门\n   免配置环境即可直接推理",
-        size=16.5, color=BODY_DARK, bold=True,
-    )
-
-    _kpi_card(s, ML, 5.20, 3.88, 1.48, "ONNX 最大偏差", f"{onnx_i['max_abs_diff_disp']:.5f} px",
-              f"体积 {onnx_i['onnx_size_mb']:.2f} MB · opset 17", TEAL_LT, dark=True, compact=True, label_pt=16, val_pt=30, sub_pt=14.5)
-    _kpi_card(s, ML + 4.10, 5.20, 3.88, 1.48, "实时稠密吞吐", f"{m4['fps_pairs']:.1f} FPS",
-              f"延迟 {m4['latency_ms']:.2f} ms · 100% 覆盖", VIOLET_LT, dark=True, compact=True, label_pt=16, val_pt=30, sub_pt=14.5)
-    _kpi_card(s, ML + 8.20, 5.20, 3.88, 1.48, "上位机兼容接口", "StereoMatcher.h",
-              "输出置信度与 QualityAlertCode", ROSE_GOLD, dark=True, compact=True, label_pt=16, val_pt=28, sub_pt=14.5)
-
-    # ============================================================ P16: 参考文献
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_porcelain_b.png")
-    _header(s, 16, TOTAL, "15 · References", "参考文献", dark=False)
-    refs = [
-        ("[1] ", "Scharstein D, Hirschmüller H, et al. High-Resolution Stereo Datasets with Subpixel-Accurate Ground Truth. GCPR, 2014."),
-        ("[2] ", "Schöps T, Schönberger J L, et al. A Multi-View Stereo Benchmark with High-Resolution Images (ETH3D). IEEE CVPR, 2017."),
-        ("[3] ", "Lipson L, Teed Z, Deng J. RAFT-Stereo: Multilevel Recurrent Field Transforms for Stereo Matching. 3DV, 2021."),
-        ("[4] ", "Xu G, Wang X, Ding X, Yang X. Iterative Geometry Encoding Volume for Stereo Matching (IGEV-Stereo). IEEE CVPR, 2023."),
-        ("[5] ", "Guo X, Zhang C, Nie J, et al. LightStereo: Channel Boost Is All Your Need for Efficient 2D Cost Aggregation. IEEE ICRA, 2025."),
-        ("[6] ", "Wen B, Trepte M, Aribido J, et al. FoundationStereo: Zero-Shot Stereo Matching. IEEE CVPR, 2025."),
-        ("[7] ", "Ramirez P Z, Tosi F, Poggi M, et al. Open Challenges in Deep Stereo: The Booster Dataset. IEEE CVPR, 2022."),
-        ("[8] ", "Selvaraju R R, Cogswell M, Das A, et al. Grad-CAM: Visual Explanations from Deep Networks. IEEE ICCV, 2017."),
-    ]
-    _rect(s, ML, 1.36, CW, 5.30, GLASS_LT, line=BORDER_LT, line_pt=1.2)
-    y_cur = 1.56
-    for idx_tag, rf in refs:
-        tb = s.shapes.add_textbox(Inches(ML + 0.30), Inches(y_cur), Inches(CW - 0.60), Inches(0.56))
-        tf = tb.text_frame
-        tf.word_wrap = True
-        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Pt(2)
-        p = tf.paragraphs[0]
-        r1 = p.add_run()
-        r1.text = idx_tag
-        r1.font.name = FONT_MONO
-        r1.font.size = Pt(15)
-        r1.font.bold = True
-        r1.font.color.rgb = NAVY
-        r2 = p.add_run()
-        r2.text = rf
-        r2.font.name = FONT_ZH
-        r2.font.size = Pt(14.5)
-        r2.font.bold = True
-        r2.font.color.rgb = BODY_LT
-        y_cur += 0.62
-
-    # ============================================================ P17: 总结与分工
-    s = prs.slides.add_slide(BLANK)
-    _bg(s, "bg_hero_prism.png")
-    _header(s, 17, TOTAL, "16 · Summary & Roles", "工作总结、后续计划与项目分工", dark=True)
-    _kpi_card(s, ML, 1.48, 3.88, 1.84, "实时稠密重建", f"{m4['fps_pairs']:.0f} FPS",
-              f"M4 EPE {m4['epe_all']:.3f} px · 100% 覆盖", TEAL_LT, dark=True, label_pt=17, val_pt=34, sub_pt=15)
-    _kpi_card(s, ML + 4.10, 1.48, 3.88, 1.84, "多类帧质量检测", f"AUC {best_q['roc_auc_mean']:.3f}",
-              f"7 类诊断 {mc['accuracy']*100:.1f}% · 定位未切换异常", VIOLET_LT, dark=True, label_pt=17, val_pt=34, sub_pt=15)
-    _kpi_card(s, ML + 8.20, 1.48, 3.88, 1.84, "后续推进方向", "微米标定",
-              "台阶标定 · TensorRT · 偏振先验", ROSE_GOLD, dark=True, label_pt=17, val_pt=34, sub_pt=15)
-
-    _rect(s, ML, 3.70, CW, 2.74, GLASS_DK, line=TEAL_LT, line_pt=1.3)
-    _text(s, ML + 0.34, 3.96, CW - 0.68, 0.48, "项目分工", size=22, color=TEAL_LT, bold=True)
     roles = [
-        ("角色 A · 数据与质检组", "场景族划分、SGBM 基线、8 模型帧质量检测与特征归因"),
-        ("角色 B · 立体模型与评测组", "M1–M4 网络训练、ConvGRU、蒸馏与 E1–E6 对比实验"),
-        ("角色 C · 部署与报告整合组", "ONNX 导出、C++ 桥接接口、离线客户端与报告/PPT 整合"),
+        ("角色 A · 数据与 SGBM", TEAL_LT,
+         "• PFM 修正与 12 场景族划分\n• 6 类合成退化数据集构建\n• SGBM 参数与 LRC 后处理\n• 针孔深度估算与指标统计"),
+        ("角色 B · CNN 与门控", VIOLET_LT,
+         "• MinimalQualityCNN 训练\n• 5 折分组 CV 与单目消融\n• 阈值选择与三态门控串联\n• 融合 NumPy 导出与校验"),
+        ("角色 C · 集成与交付", AMBER_LT,
+         "• 离线桌面客户端与截图\n• 6 张图表与 LaTeX 报告\n• 12 页 PPT 与视频合成\n• 单测、打包与隐私审计"),
     ]
-    ry = 4.66
-    for rt, rd in roles:
-        _text(s, ML + 0.34, ry, 3.45, 0.48, rt, size=18, color=INK_DARK, bold=True)
-        _text(s, ML + 3.88, ry, 7.90, 0.48, rd, size=16.5, color=BODY_DARK, bold=True)
-        ry += 0.58
+    rw = 3.82
+    for i, (ttl, col, txt) in enumerate(roles):
+        rx = ML + i * (rw + 0.34)
+        _rect(sl, rx, 1.88, rw, 3.88, GLASS_DK, col, line_pt=1.8)
+        _text(sl, rx + 0.24, 2.26, rw - 0.48, 0.48, ttl, size=20.5, color=col, bold=True)
+        _text(sl, rx + 0.24, 3.04, rw - 0.48, 2.38, txt, size=17.5, color=BODY_DARK, bold=True)
+
+    _rect(sl, ML, 6.08, CW, 0.68, GLASS_DK, BORDER_DK, line_pt=1.2)
+    _text(sl, ML + 0.25, 6.16, CW - 0.5, 0.52,
+          "感谢审阅 · 全部指标源自同一批实测运行日志，可按附录命令完整复现",
+          size=19, color=INK_DARK, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     out_ppt = PPT_DIR / "PolarStereo-Micro_汇报PPT.pptx"
     prs.save(str(out_ppt))
-    prs.save(str(SUBMIT_DIR / "03_汇报PPT_PolarStereo-Micro.pptx"))
+    dst_ppt = SUBMIT_DIR / "03_汇报PPT_PolarStereo-Micro.pptx"
+    dst_ppt.write_bytes(out_ppt.read_bytes())
     print(f"[PPT 完成] {out_ppt} ({len(prs.slides)} 页, {out_ppt.stat().st_size / 1024 / 1024:.2f} MB)")
 
 
