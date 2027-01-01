@@ -37,7 +37,7 @@ def main() -> None:
     app = QApplication.instance() or QApplication([])
     register_system_fonts()
     win = PolarStereoLiteApp()
-    win.resize(1460, 880)
+    win.resize(1560, 940)
     win.show()
 
     # 1. 正常放行（Adirondack）

@@ -22,7 +22,7 @@
 
 - **一键直链下载**：[PolarStereo-Micro-v2.0.0-win64.zip](https://github.com/Tangseng525/polarstereo-micro-ai/releases/download/v2.0.0/PolarStereo-Micro-v2.0.0-win64.zip)（**119.64 MB**）
 - **发布页地址**：[GitHub Releases · Latest (v2.0.0)](https://github.com/Tangseng525/polarstereo-micro-ai/releases/latest)
-- **SHA-256 校验码**：`666aa4c5f01f2e79b06d445079895b5f193a848c887a6692f892d1eea1185e93`
+- **SHA-256 校验码**：`3e14901a358c885267e65f7326e9370f194b254cd315ee671c979cdd674471b8`
 
 | 项 | 说明 |
 |---|---|

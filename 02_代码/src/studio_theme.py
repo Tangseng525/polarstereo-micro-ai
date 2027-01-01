@@ -139,15 +139,16 @@ def build_global_qss() -> str:
     QWidget {
         color: #E6EEF9;
         font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Inter", sans-serif;
-        font-size: 12px;
+        font-size: 15px;
     }
     QComboBox {
         background: rgba(15, 27, 54, 195);
         border: 1px solid rgba(148, 197, 255, 62);
         border-radius: 10px;
-        padding: 5px 10px;
+        padding: 8px 12px;
         color: #F4F8FF;
-        min-height: 24px;
+        font-size: 15px;
+        min-height: 30px;
     }
     QComboBox:hover {
         border: 1px solid rgba(94, 234, 212, 165);
@@ -155,32 +156,33 @@ def build_global_qss() -> str:
     }
     QComboBox::drop-down {
         border: none;
-        width: 22px;
+        width: 26px;
     }
     QComboBox QAbstractItemView {
         background: #0D1B36;
         border: 1px solid rgba(94, 234, 212, 120);
         selection-background-color: rgba(20, 184, 166, 130);
         color: #F8FAFF;
-        padding: 4px;
+        font-size: 15px;
+        padding: 6px;
         outline: none;
     }
     QSlider::groove:horizontal {
-        height: 5px;
+        height: 7px;
         background: rgba(255, 255, 255, 28);
-        border-radius: 3px;
+        border-radius: 4px;
     }
     QSlider::sub-page:horizontal {
         background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #14B8A6, stop:1 #8B5CF6);
-        border-radius: 3px;
+        border-radius: 4px;
     }
     QSlider::handle:horizontal {
         background: #F8FAFF;
         border: 2px solid #5EEAD4;
-        width: 14px;
-        height: 14px;
-        margin: -5px 0;
-        border-radius: 8px;
+        width: 18px;
+        height: 18px;
+        margin: -6px 0;
+        border-radius: 10px;
     }
     QScrollBar:vertical {
         width: 6px;
@@ -303,17 +305,18 @@ class GlassButton(QPushButton):
     def __init__(self, text: str, accent: QColor = TEAL, primary: bool = False, parent: Optional[QWidget] = None):
         super().__init__(text, parent)
         self.setCursor(Qt.PointingHandCursor)
-        self.setMinimumHeight(32)
+        self.setMinimumHeight(40)
+        self.setFont(ui_font(15, QFont.Bold if primary else QFont.DemiBold))
         if primary:
             self.setStyleSheet(
                 f"QPushButton {{ background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 rgba({accent.red()},{accent.green()},{accent.blue()},225), stop:1 rgba(139,92,246,215)); "
-                "border: 1px solid rgba(255,255,255,95); border-radius: 10px; padding: 6px 14px; color: #FFFFFF; font-weight: bold; }"
+                "border: 1px solid rgba(255,255,255,95); border-radius: 10px; padding: 9px 16px; color: #FFFFFF; font-size: 15px; font-weight: bold; }"
                 "QPushButton:hover { border: 1px solid #FFFFFF; }"
             )
         else:
             self.setStyleSheet(
                 "QPushButton { background: rgba(255,255,255,16); border: 1px solid rgba(255,255,255,44); "
-                "border-radius: 10px; padding: 6px 12px; color: #E2EEFD; font-weight: 500; }"
+                "border-radius: 10px; padding: 9px 16px; color: #E2EEFD; font-size: 15px; font-weight: 600; }"
                 f"QPushButton:hover {{ background: rgba({accent.red()},{accent.green()},{accent.blue()},48); border: 1px solid rgba({accent.red()},{accent.green()},{accent.blue()},180); }}"
             )
 
@@ -334,7 +337,7 @@ class GlassSegmentedNav(QFrame):
             b = QPushButton(label)
             b.setCursor(Qt.PointingHandCursor)
             b.setCheckable(True)
-            b.setFont(ui_font(12, QFont.DemiBold))
+            b.setFont(ui_font(15, QFont.Bold))
             b.clicked.connect(lambda _=False, idx=i: self.set_active(idx))
             lay.addWidget(b)
             self._btns.append(b)
@@ -347,11 +350,11 @@ class GlassSegmentedNav(QFrame):
             if active:
                 b.setStyleSheet(
                     "QPushButton { background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 rgba(20,184,166,195), stop:1 rgba(139,92,246,185));"
-                    "border: 1px solid rgba(255,255,255,115); border-radius: 10px; padding: 7px 16px; color: #FFFFFF; font-weight: bold; }"
+                    "border: 1px solid rgba(255,255,255,115); border-radius: 10px; padding: 9px 18px; color: #FFFFFF; font-size: 15px; font-weight: bold; }"
                 )
             else:
                 b.setStyleSheet(
-                    "QPushButton { background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 7px 16px; color: rgba(214,226,244,210); }"
+                    "QPushButton { background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 9px 18px; color: rgba(214,226,244,225); font-size: 15px; font-weight: 600; }"
                     "QPushButton:hover { background: rgba(255,255,255,16); color: #FFFFFF; }"
                 )
         if emit:
@@ -508,16 +511,16 @@ class ImageViewport(QWidget):
                 p.drawLine(QPointF(ox, sy), QPointF(ox + scaled.width(), sy))
 
         # 顶部毛玻璃标题条
-        bar = QRectF(r.left() + 8, r.top() + 8, min(r.width() - 16, 220), 24)
-        p.setBrush(QColor(8, 16, 36, 182))
-        p.setPen(QPen(QColor(255, 255, 255, 42), 0.8))
-        p.drawRoundedRect(bar, 8, 8)
+        bar = QRectF(r.left() + 8, r.top() + 8, min(r.width() - 16, 300), 32)
+        p.setBrush(QColor(8, 16, 36, 195))
+        p.setPen(QPen(QColor(255, 255, 255, 50), 0.9))
+        p.drawRoundedRect(bar, 9, 9)
         p.setBrush(self.accent)
         p.setPen(Qt.NoPen)
-        p.drawEllipse(QPointF(bar.left() + 11, bar.center().y()), 3.8, 3.8)
+        p.drawEllipse(QPointF(bar.left() + 13, bar.center().y()), 4.5, 4.5)
         p.setPen(INK)
-        p.setFont(ui_font(11, QFont.DemiBold))
-        p.drawText(QRectF(bar.left() + 20, bar.top(), bar.width() - 24, bar.height()), Qt.AlignVCenter | Qt.AlignLeft, self.title)
+        p.setFont(ui_font(15, QFont.Bold))
+        p.drawText(QRectF(bar.left() + 24, bar.top(), bar.width() - 28, bar.height()), Qt.AlignVCenter | Qt.AlignLeft, self.title)
 
         if self._badge:
             b_w = max(72.0, len(self._badge) * 7.5 + 16.0)
