@@ -424,29 +424,29 @@ def make_vis_s02_gate_strip(pi: dict, jt: dict) -> None:
     # 左侧：正常放行组
     ax.add_patch(FancyBboxPatch((0.08, 0.12), 4.66, 1.80, boxstyle="round,pad=0.04,rounding_size=0.12",
                                 fc="#ECFDF5", ec="#0D9488", lw=1.3, zorder=0))
-    draw_img(_bgr2rgb(pi["l_bgr"]), 0.22, 0.42, 1.56, 1.15, "#0D9488")
-    ax.text(1.00, 0.25, "Pipes 正常帧", ha="center", va="center", fontsize=7.6, color="#0F2942", fontweight="bold")
-    ax.annotate("", xy=(2.90, 1.00), xytext=(1.86, 1.00),
-                arrowprops=dict(arrowstyle="-|>", color="#0D9488", lw=1.8))
-    ax.text(2.38, 1.24, f"放行 √\np={cases['normal']['cnn_probability']:.3f}", ha="center", va="center",
-            fontsize=7.3, color="#0F766E", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#0D9488", lw=0.9))
-    draw_img(disp_n, 2.98, 0.42, 1.56, 1.15, "#0D9488")
-    ax.text(3.76, 0.25, "输出可信视差", ha="center", va="center", fontsize=7.6, color="#0F766E", fontweight="bold")
+    draw_img(_bgr2rgb(pi["l_bgr"]), 0.20, 0.48, 1.56, 1.06, "#0D9488")
+    ax.text(0.98, 0.28, "Pipes 正常帧", ha="center", va="center", fontsize=9.8, color="#0F2942", fontweight="bold")
+    ax.annotate("", xy=(2.92, 1.01), xytext=(1.82, 1.01),
+                arrowprops=dict(arrowstyle="-|>", color="#0D9488", lw=2.2))
+    ax.text(2.37, 1.38, f"放行 √\np={cases['normal']['cnn_probability']:.3f}", ha="center", va="center",
+            fontsize=9.2, color="#0F766E", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#0D9488", lw=1.1))
+    draw_img(disp_n, 2.98, 0.48, 1.56, 1.06, "#0D9488")
+    ax.text(3.76, 0.28, "输出可信视差", ha="center", va="center", fontsize=9.8, color="#0F766E", fontweight="bold")
 
     # 右侧：异常拦截组
     ax.add_patch(FancyBboxPatch((5.26, 0.12), 4.66, 1.80, boxstyle="round,pad=0.04,rounding_size=0.12",
                                 fc="#FFF1F2", ec="#BE123C", lw=1.3, zorder=0))
-    draw_img(_bgr2rgb(dark_l), 5.40, 0.42, 1.56, 1.15, "#BE123C")
-    ax.text(6.18, 0.25, "欠曝退化帧", ha="center", va="center", fontsize=7.6, color="#0F2942", fontweight="bold")
-    ax.annotate("", xy=(8.08, 1.00), xytext=(7.04, 1.00),
-                arrowprops=dict(arrowstyle="-|>", color="#BE123C", lw=1.8))
-    ax.text(7.56, 1.24, f"拦截 ×\np={cases['underexposed']['cnn_probability']:.3f}", ha="center", va="center",
-            fontsize=7.3, color="#BE123C", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#BE123C", lw=0.9))
-    draw_img(disp_d_blocked, 8.16, 0.42, 1.56, 1.15, "#BE123C")
-    ax.text(8.94, 1.00, "已阻断\n不输出深度", ha="center", va="center", fontsize=7.8, color="white", fontweight="bold", zorder=4)
-    ax.text(8.94, 0.25, "建议重新采集", ha="center", va="center", fontsize=7.6, color="#BE123C", fontweight="bold")
+    draw_img(_bgr2rgb(dark_l), 5.38, 0.48, 1.56, 1.06, "#BE123C")
+    ax.text(6.16, 0.28, "欠曝退化帧", ha="center", va="center", fontsize=9.8, color="#0F2942", fontweight="bold")
+    ax.annotate("", xy=(8.10, 1.01), xytext=(7.00, 1.01),
+                arrowprops=dict(arrowstyle="-|>", color="#BE123C", lw=2.2))
+    ax.text(7.55, 1.38, f"拦截 ×\np={cases['underexposed']['cnn_probability']:.3f}", ha="center", va="center",
+            fontsize=9.2, color="#BE123C", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#BE123C", lw=1.1))
+    draw_img(disp_d_blocked, 8.16, 0.48, 1.56, 1.06, "#BE123C")
+    ax.text(8.94, 1.01, "已阻断\n不输出深度", ha="center", va="center", fontsize=9.8, color="white", fontweight="bold", zorder=4)
+    ax.text(8.94, 0.28, "建议重新采集", ha="center", va="center", fontsize=9.8, color="#BE123C", fontweight="bold")
 
     plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
     fig.savefig(PPT_ASSET / "vis_s02_gate_strip.png", dpi=300, facecolor="#FFFFFF")
@@ -459,8 +459,8 @@ def make_vis_s03_lcpg_optics() -> None:
     fig, ax = plt.subplots(figsize=(6.4, 3.15), dpi=300)
     fig.patch.set_facecolor("#FFFFFF")
     ax.set_facecolor("#F8FAFC")
-    ax.set_xlim(0, 10)
-    ax.set_ylim(0, 4.9)
+    ax.set_xlim(-0.25, 10.35)
+    ax.set_ylim(-0.08, 5.08)
     ax.axis("off")
 
     # 背景微网格
@@ -477,12 +477,12 @@ def make_vis_s03_lcpg_optics() -> None:
     sy = [1.45, 1.45, 2.00, 2.00, 2.90, 2.90, 3.45, 3.45]
     ax.fill(sx, sy, color="#334155", alpha=0.88, zorder=3)
     ax.plot([1.05, 1.05], [2.45, 2.45], "o", color="#F59E0B", ms=8, mec="white", mew=1.2, zorder=6)
-    ax.text(0.85, 3.82, "被测微结构\n(物点 P)", ha="center", va="center", fontsize=8.5, fontweight="bold", color="#0F2942")
+    ax.text(0.85, 3.92, "被测微结构\n(物点 P)", ha="center", va="center", fontsize=10.6, fontweight="bold", color="#0F2942")
 
     # 2. 单显微物镜（双凸透镜）
     lens = patches.Ellipse((2.95, 2.45), 0.56, 2.45, fc="#DBEAFE", ec="#0284C7", lw=2.0, alpha=0.90, zorder=4)
     ax.add_patch(lens)
-    ax.text(2.95, 0.90, "单显微物镜\n(共用光路)", ha="center", va="center", fontsize=8.3, fontweight="bold", color="#0369A1")
+    ax.text(2.95, 0.80, "单显微物镜\n(共用光路)", ha="center", va="center", fontsize=10.2, fontweight="bold", color="#0369A1")
 
     # 3. LCPG 液晶偏振光栅
     lcpg = FancyBboxPatch((4.62, 1.25), 0.42, 2.40, boxstyle="round,pad=0.02,rounding_size=0.08",
@@ -490,19 +490,19 @@ def make_vis_s03_lcpg_optics() -> None:
     ax.add_patch(lcpg)
     for yy in np.linspace(1.50, 3.40, 8):
         ax.plot([4.67, 4.99], [yy, yy + 0.08], color="#7C3AED", lw=1.1, zorder=5)
-    ax.text(4.83, 4.10, "LCPG 液晶偏振光栅\n(通电切换 ±1 级衍射)", ha="center", va="center",
-            fontsize=8.3, fontweight="bold", color="#5B21B6",
-            bbox=dict(boxstyle="round,pad=0.22", fc="#F5F3FF", ec="#A78BFA", lw=0.9))
+    ax.text(4.83, 4.22, "LCPG 液晶偏振光栅\n(通电切换 ±1 级衍射)", ha="center", va="center",
+            fontsize=10.2, fontweight="bold", color="#5B21B6",
+            bbox=dict(boxstyle="round,pad=0.22", fc="#F5F3FF", ec="#A78BFA", lw=1.0))
 
     # 4. 成像透镜（简洁汇聚）
     ilens = patches.Ellipse((6.85, 2.45), 0.42, 2.35, fc="#CCFBF1", ec="#0D9488", lw=1.8, alpha=0.88, zorder=4)
     ax.add_patch(ilens)
-    ax.text(6.85, 0.90, "成像镜组", ha="center", va="center", fontsize=8.3, fontweight="bold", color="#0F766E")
+    ax.text(6.85, 0.80, "成像镜组", ha="center", va="center", fontsize=10.4, fontweight="bold", color="#0F766E")
 
     # 5. CMOS 相机靶面
     ax.add_patch(patches.Rectangle((8.55, 1.15), 0.24, 2.60, fc="#0F2942", ec="#334155", lw=1.5, zorder=4))
-    ax.text(8.67, 4.10, "CMOS 相机\n交替拍 A / B", ha="center", va="center", fontsize=8.1, fontweight="bold", color="#0F2942",
-            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#CBD5E1", lw=0.8))
+    ax.text(8.70, 4.22, "CMOS 相机\n交替拍 A / B", ha="center", va="center", fontsize=10.0, fontweight="bold", color="#0F2942",
+            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#CBD5E1", lw=0.9))
 
     # +1 级光路（青色，帧 A）
     ax.plot([1.05, 2.95, 4.83, 6.85, 8.55], [2.45, 3.05, 3.05, 3.25, 2.86], color="#0D9488", lw=2.3, zorder=3, label="+1 级衍射 (帧 A)")
@@ -516,14 +516,16 @@ def make_vis_s03_lcpg_optics() -> None:
     ax.plot(8.55, 2.02, "o", color="#8B5CF6", ms=7.5, mec="white", mew=1.2, zorder=6)
     ax.annotate("", xy=(9.06, 2.86), xytext=(9.06, 2.02),
                 arrowprops=dict(arrowstyle="<->", color="#BE123C", lw=2.0))
-    ax.text(9.52, 2.44, "视差\nd", ha="center", va="center", fontsize=8.8, fontweight="bold", color="#BE123C")
-    ax.text(7.72, 3.24, "帧 A", ha="center", va="center", fontsize=7.6, color="#0F766E", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.10", fc="#ECFDF5", ec="#0D9488", lw=0.7), zorder=6)
-    ax.text(7.72, 1.62, "帧 B", ha="center", va="center", fontsize=7.6, color="#6D28D9", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.10", fc="#F5F3FF", ec="#7C3AED", lw=0.7), zorder=6)
+    ax.text(9.62, 2.44, "视差\nd", ha="center", va="center", fontsize=11.0, fontweight="bold", color="#BE123C")
+    ax.text(7.72, 3.28, "帧 A", ha="center", va="center", fontsize=9.8, color="#0F766E", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.12", fc="#ECFDF5", ec="#0D9488", lw=0.8), zorder=6)
+    ax.text(7.72, 1.58, "帧 B", ha="center", va="center", fontsize=9.8, color="#6D28D9", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.12", fc="#F5F3FF", ec="#7C3AED", lw=0.8), zorder=6)
 
-    ax.legend(loc="lower left", bbox_to_anchor=(0.01, 0.01), frameon=True, facecolor="white",
-              edgecolor="#CBD5E1", fontsize=8.0, ncol=2)
+    leg = ax.legend(loc="lower left", bbox_to_anchor=(0.01, -0.01), frameon=True, facecolor="white",
+                    edgecolor="#CBD5E1", fontsize=9.8, ncol=2)
+    for t in leg.get_texts():
+        t.set_fontweight("bold")
     plt.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
     fig.savefig(PPT_ASSET / "vis_s03_lcpg_optics.png", dpi=300, facecolor="#FFFFFF")
     plt.close(fig)
@@ -543,12 +545,12 @@ def make_vis_s03_silent_fail(pi: dict) -> None:
     for ax in axes:
         ax.axis("off")
     axes[0].imshow(_bgr2rgb(blur_l))
-    axes[0].set_title("退化输入（离焦/模糊）", fontsize=8.8, fontweight="bold", color="#E2E8F0", pad=4)
+    axes[0].set_title("退化输入（离焦/模糊）", fontsize=10.6, fontweight="bold", color="#E2E8F0", pad=5)
     axes[1].imshow(disp_b)
-    axes[1].set_title(f"SGBM 仍输出彩色图（有效 {res_b['valid_ratio']*100:.1f}%）", fontsize=8.2, fontweight="bold", color="#FDA4AF", pad=4)
-    fig.text(0.5, 0.04, "[风险提示] 程序无报错，但表面深度已大面积失真", ha="center", va="center",
-             fontsize=8.3, fontweight="bold", color="#5EEAD4")
-    plt.subplots_adjust(left=0.02, right=0.98, top=0.84, bottom=0.14, wspace=0.06)
+    axes[1].set_title(f"SGBM 静默输出（有效 {res_b['valid_ratio']*100:.1f}%）", fontsize=10.2, fontweight="bold", color="#FDA4AF", pad=5)
+    fig.text(0.5, 0.055, "[风险] 程序无报错，但深度大面积失真", ha="center", va="center",
+             fontsize=10.4, fontweight="bold", color="#5EEAD4")
+    plt.subplots_adjust(left=0.02, right=0.98, top=0.81, bottom=0.17, wspace=0.06)
     fig.savefig(PPT_ASSET / "vis_s03_silent_fail.png", dpi=300, facecolor="#0C1930")
     plt.close(fig)
 
@@ -565,30 +567,32 @@ def make_vis_s04_inverse_curve() -> None:
     ax.fill_between(d, 0, z, color="#0D9488", alpha=0.14)
     ax.plot(d, z, color="#0D9488", lw=2.6, label=r"$z_{\mathrm{norm}} = 10 / d$")
 
-    pts = [(10, 1.00, "#BE123C", (5, 0.08)), (20, 0.50, "#6D28D9", (4, 0.14)), (40, 0.25, "#0284C7", (-2, 0.20))]
+    pts = [(10, 1.00, "#BE123C", (5.5, 0.14)), (20, 0.50, "#6D28D9", (4.5, 0.24)), (40, 0.25, "#0284C7", (-6.5, 0.30))]
     for px, py, col, (dx, dy) in pts:
-        ax.plot([px, px], [0, py], ls=":", color=col, lw=1.2, alpha=0.75)
-        ax.plot([6.5, px], [py, py], ls=":", color=col, lw=1.2, alpha=0.75)
-        ax.scatter([px], [py], s=78, color=col, edgecolors="white", linewidth=1.6, zorder=5)
+        ax.plot([px, px], [0, py], ls=":", color=col, lw=1.4, alpha=0.75)
+        ax.plot([6.5, px], [py, py], ls=":", color=col, lw=1.4, alpha=0.75)
+        ax.scatter([px], [py], s=92, color=col, edgecolors="white", linewidth=1.8, zorder=5)
         ax.annotate(
-            f"d = {px} px → z = {py:.2f}",
+            f"d={px} px → z={py:.2f}",
             xy=(px, py), xytext=(px + dx, py + dy),
-            fontsize=8.2, fontweight="bold", color=col,
-            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=col, lw=1.0),
-            arrowprops=dict(arrowstyle="-", color=col, lw=1.0),
+            fontsize=10.2, fontweight="bold", color=col,
+            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=col, lw=1.2),
+            arrowprops=dict(arrowstyle="-", color=col, lw=1.2),
         )
 
     ax.set_xlim(6.5, 50.0)
-    ax.set_ylim(0, 1.62)
-    ax.set_xlabel("像素视差 d (px)", fontsize=9.0, fontweight="bold", color="#0F2942")
-    ax.set_ylabel("归一化深度 (f·b 固定)", fontsize=9.0, fontweight="bold", color="#0F2942")
-    ax.set_title("视差翻倍，对应距离减半（反比缩放）", fontsize=9.8, fontweight="bold", color="#0F2942", pad=6)
+    ax.set_ylim(0, 1.72)
+    ax.set_xlabel("像素视差 d (px)", fontsize=11.0, fontweight="bold", color="#0F2942")
+    ax.set_ylabel("归一化深度 (f·b 固定)", fontsize=10.8, fontweight="bold", color="#0F2942")
+    ax.set_title("视差翻倍，对应距离减半（反比缩放）", fontsize=12.0, fontweight="bold", color="#0F2942", pad=6)
     ax.grid(True, linestyle="--", alpha=0.45, color="#CBD5E1")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_color("#94A3B8")
     ax.spines["bottom"].set_color("#94A3B8")
-    ax.tick_params(labelsize=8.2, colors="#334155")
+    ax.tick_params(labelsize=9.8, colors="#334155")
+    for lbl in ax.get_xticklabels() + ax.get_yticklabels():
+        lbl.set_fontweight("bold")
     plt.tight_layout(pad=0.45)
     fig.savefig(PPT_ASSET / "vis_s04_inverse_curve.png", dpi=300, facecolor="#FFFFFF")
     plt.close(fig)
@@ -600,8 +604,8 @@ def make_vis_s05_triangulation() -> None:
     fig, ax = plt.subplots(figsize=(5.85, 4.10), dpi=300)
     fig.patch.set_facecolor("#FFFFFF")
     ax.set_facecolor("#F8FAFC")
-    ax.set_xlim(-1.48, 6.6)
-    ax.set_ylim(-0.7, 5.25)
+    ax.set_xlim(-1.72, 6.88)
+    ax.set_ylim(-0.92, 5.42)
     ax.axis("off")
 
     OL = np.array([1.0, 0.55])
@@ -619,26 +623,26 @@ def make_vis_s05_triangulation() -> None:
 
     # 深度轴参考线
     ax.plot([P[0], P[0]], [OL[1], P[1]], ls="--", color="#64748B", lw=1.3, zorder=2)
-    ax.text(P[0], 2.72, "深度 Z", ha="center", va="center", fontsize=9.4, fontweight="bold", color="#0F2942",
-            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="#94A3B8", lw=0.8), zorder=5)
+    ax.text(P[0], 2.72, "深度 Z", ha="center", va="center", fontsize=11.4, fontweight="bold", color="#0F2942",
+            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#94A3B8", lw=0.9), zorder=5)
 
     # 基线与成像平面
     ax.plot([-0.6, 6.1], [OL[1], OL[1]], color="#334155", lw=1.8, zorder=3)
-    ax.annotate("", xy=(OR[0], OL[1] - 0.42), xytext=(OL[0], OL[1] - 0.42),
-                arrowprops=dict(arrowstyle="<->", color="#0F2942", lw=2.0))
-    ax.text((OL[0] + OR[0]) / 2, OL[1] - 0.72, "基线 b", ha="center", va="center",
-            fontsize=9.6, fontweight="bold", color="#0F2942")
+    ax.annotate("", xy=(OR[0], OL[1] - 0.50), xytext=(OL[0], OL[1] - 0.50),
+                arrowprops=dict(arrowstyle="<->", color="#0F2942", lw=2.2))
+    ax.text((OL[0] + OR[0]) / 2, OL[1] - 0.85, "基线 b", ha="center", va="center",
+            fontsize=11.8, fontweight="bold", color="#0F2942")
 
     # 左/右像平面线段
     ax.plot([0.1, 2.2], [yf, yf], color="#0D9488", lw=3.0, zorder=3)
     ax.plot([3.3, 5.7], [yf, yf], color="#6D28D9", lw=3.0, zorder=3)
     ax.plot([2.2, 3.3], [yf, yf], color="#94A3B8", lw=1.2, ls=":", zorder=3)
-    ax.text(-0.02, yf, "像平面\nZ = f", ha="right", va="center", fontsize=8.3, fontweight="bold", color="#334155")
+    ax.text(-0.08, yf + 0.04, "像平面\nZ = f", ha="right", va="center", fontsize=10.2, fontweight="bold", color="#334155")
 
     # 焦距标尺
     ax.annotate("", xy=(-0.45, yf), xytext=(-0.45, OL[1]),
-                arrowprops=dict(arrowstyle="<->", color="#475569", lw=1.4))
-    ax.text(-0.56, (OL[1] + yf) / 2, "f", ha="right", va="center", fontsize=10.5, fontweight="bold", color="#0F2942")
+                arrowprops=dict(arrowstyle="<->", color="#475569", lw=1.6))
+    ax.text(-0.60, (OL[1] + yf) / 2, "f", ha="right", va="center", fontsize=12.6, fontweight="bold", color="#0F2942")
 
     # 主光线
     ax.plot([OL[0], P[0]], [OL[1], P[1]], color="#0D9488", lw=2.4, zorder=4)
@@ -653,22 +657,22 @@ def make_vis_s05_triangulation() -> None:
     ax.scatter([xL], [yf], s=68, color="#0D9488", edgecolors="white", lw=1.2, zorder=6)
     ax.scatter([xR], [yf], s=68, color="#6D28D9", edgecolors="white", lw=1.2, zorder=6)
 
-    ax.text(OL[0], OL[1] - 0.16, r"$O_L(0, 0)$", ha="center", va="top", fontsize=9.0, fontweight="bold", color="#0F766E")
-    ax.text(OR[0], OR[1] - 0.16, r"$O_R(b, 0)$", ha="center", va="top", fontsize=9.0, fontweight="bold", color="#5B21B6")
-    ax.text(P[0], P[1] + 0.22, r"物点 $P(X, Z)$", ha="center", va="bottom", fontsize=10.5, fontweight="bold", color="#BE123C")
-    ax.text(xL - 0.08, yf + 0.18, r"$x_L$", ha="right", va="bottom", fontsize=9.5, fontweight="bold", color="#0F766E")
-    ax.text(xR + 0.08, yf + 0.18, r"$x_R$", ha="left", va="bottom", fontsize=9.5, fontweight="bold", color="#5B21B6")
+    ax.text(OL[0], OL[1] - 0.14, r"$O_L(0, 0)$", ha="center", va="top", fontsize=11.0, fontweight="bold", color="#0F766E")
+    ax.text(OR[0], OR[1] - 0.14, r"$O_R(b, 0)$", ha="center", va="top", fontsize=11.0, fontweight="bold", color="#5B21B6")
+    ax.text(P[0], P[1] + 0.22, r"物点 $P(X, Z)$", ha="center", va="bottom", fontsize=12.6, fontweight="bold", color="#BE123C")
+    ax.text(xL - 0.12, yf + 0.20, r"$x_L$", ha="right", va="bottom", fontsize=11.6, fontweight="bold", color="#0F766E")
+    ax.text(xR + 0.12, yf + 0.20, r"$x_R$", ha="left", va="bottom", fontsize=11.6, fontweight="bold", color="#5B21B6")
 
     # 顶角视差提示卡
-    ax.text(4.85, 3.82,
+    ax.text(5.05, 3.82,
             "相似三角形：\n"
-            r"$\frac{x_L}{f} = \frac{X}{Z},\quad \frac{x_R}{f} = \frac{X-b}{Z}$"
+            r"$\frac{x_L}{f} = \frac{X}{Z},\ \frac{x_R}{f} = \frac{X-b}{Z}$"
             "\n\n相减消去 X：\n"
             r"$d = x_L - x_R = \frac{f \cdot b}{Z}$",
-            ha="center", va="center", fontsize=8.8, color="#0F2942",
-            bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="#0D9488", lw=1.4), zorder=6)
+            ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F2942",
+            bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="#0D9488", lw=1.6), zorder=6)
 
-    ax.set_title("双目三角测距与视差几何推导", fontsize=11.0, fontweight="bold", color="#0F2942", pad=4)
+    ax.set_title("双目三角测距与视差几何推导", fontsize=13.2, fontweight="bold", color="#0F2942", pad=4)
     plt.subplots_adjust(left=0.02, right=0.98, top=0.92, bottom=0.04)
     fig.savefig(PPT_ASSET / "vis_s05_triangulation.png", dpi=300, facecolor="#FFFFFF")
     plt.close(fig)
@@ -691,9 +695,9 @@ def make_vis_s06_pinhole_vs_telecentric() -> None:
     ax.plot([0.5, 2.5, 4.4], [0.75, 1.5, 2.05], color="#0D9488", lw=1.8)
     ax.plot([0.5, 4.4], [1.5, 1.5], color="#94A3B8", lw=0.9, ls=":")
     ax.scatter([2.5], [1.5], s=55, color="#0F2942", zorder=5)
-    ax.text(2.5, 2.75, "针孔透视光路（汇聚）", ha="center", va="center", fontsize=8.8, fontweight="bold", color="#0369A1")
-    ax.text(2.5, 0.28, r"反比关系：$z = f\cdot b / (d + d_{\mathrm{offs}})$", ha="center", va="center",
-            fontsize=7.8, fontweight="bold", color="#0F2942")
+    ax.text(2.5, 2.78, "针孔透视光路（汇聚）", ha="center", va="center", fontsize=11.0, fontweight="bold", color="#0369A1")
+    ax.text(2.5, 0.24, r"反比：$z = f\cdot b / (d + d_{\mathrm{offs}})$", ha="center", va="center",
+            fontsize=10.0, fontweight="bold", color="#0F2942")
 
     # 右：远心显微
     ax = axes[1]
@@ -707,9 +711,9 @@ def make_vis_s06_pinhole_vs_telecentric() -> None:
     ax.plot([0.45, 2.15, 3.7, 4.55], [2.15, 2.15, 1.5, 1.15], color="#6D28D9", lw=1.8)
     ax.plot([0.45, 2.15, 3.7, 4.55], [0.85, 0.85, 1.5, 1.85], color="#BE123C", lw=1.8)
     ax.plot([0.45, 4.55], [1.5, 1.5], color="#94A3B8", lw=0.9, ls=":")
-    ax.text(2.5, 2.75, "远心显微光路（平行主光线）", ha="center", va="center", fontsize=8.8, fontweight="bold", color="#5B21B6")
-    ax.text(2.5, 0.28, "近似线性：须用标准台阶实测标定", ha="center", va="center",
-            fontsize=7.8, fontweight="bold", color="#881337")
+    ax.text(2.5, 2.78, "远心显微（平行主光线）", ha="center", va="center", fontsize=11.0, fontweight="bold", color="#5B21B6")
+    ax.text(2.5, 0.24, "近似线性：须台阶实测标定", ha="center", va="center",
+            fontsize=10.0, fontweight="bold", color="#881337")
 
     plt.subplots_adjust(left=0.02, right=0.98, top=0.96, bottom=0.04, wspace=0.06)
     fig.savefig(PPT_ASSET / "vis_s06_pinhole_vs_telecentric.png", dpi=300, facecolor="#FFFFFF")
@@ -745,22 +749,22 @@ def make_vis_s09_sgbm_flow(ad: dict) -> None:
         (7.44, "④ 有效掩膜筛选", f"valid = {r_raw['valid_ratio']*100:.1f}%", "#34D399"),
         (9.86, "⑤ LRC + 中值清洗", f"EPE 降至 1.348 px", "#F472B6"),
     ]
-    cw, ch = 2.02, 1.98
-    y0 = 0.18
+    cw, ch = 2.02, 2.04
+    y0 = 0.15
 
     for idx, (sx, ttl, sub, col) in enumerate(stages):
         ax.add_patch(FancyBboxPatch((sx, y0), cw, ch, boxstyle="round,pad=0.02,rounding_size=0.10",
-                                    fc=(0.07, 0.13, 0.24, 0.86), ec=col, lw=1.6, zorder=1))
-        ax.text(sx + cw / 2, y0 + ch - 0.22, ttl, ha="center", va="center",
-                fontsize=9.3, fontweight="bold", color="#F8FAFC", zorder=3)
-        ax.text(sx + cw / 2, y0 + 0.17, sub, ha="center", va="center",
-                fontsize=7.9, fontweight="bold", color=col, zorder=3)
+                                    fc=(0.07, 0.13, 0.24, 0.86), ec=col, lw=1.8, zorder=1))
+        ax.text(sx + cw / 2, y0 + ch - 0.24, ttl, ha="center", va="center",
+                fontsize=11.4, fontweight="bold", color="#F8FAFC", zorder=3)
+        ax.text(sx + cw / 2, y0 + 0.19, sub, ha="center", va="center",
+                fontsize=9.9, fontweight="bold", color=col, zorder=3)
         if idx < 4:
             ax.annotate("", xy=(stages[idx + 1][0] - 0.04, y0 + ch / 2), xytext=(sx + cw + 0.04, y0 + ch / 2),
-                        arrowprops=dict(arrowstyle="-|>,head_width=0.35,head_length=0.5", color=col, lw=2.2), zorder=5)
+                        arrowprops=dict(arrowstyle="-|>,head_width=0.35,head_length=0.5", color=col, lw=2.4), zorder=5)
 
     # 填入各阶段真实图像
-    ix_pad, iy0, ih = 0.14, y0 + 0.34, 1.24
+    ix_pad, iy0, ih = 0.14, y0 + 0.37, 1.18
     ax.imshow(gray_l, cmap="gray", extent=(stages[0][0] + ix_pad, stages[0][0] + cw - ix_pad, iy0, iy0 + ih), aspect="auto", zorder=2)
     ax.imshow(disp_raw, extent=(stages[2][0] + ix_pad, stages[2][0] + cw - ix_pad, iy0, iy0 + ih), aspect="auto", zorder=2)
     ax.imshow(vmask, extent=(stages[3][0] + ix_pad, stages[3][0] + cw - ix_pad, iy0, iy0 + ih), aspect="auto", zorder=2)
@@ -777,7 +781,7 @@ def make_vis_s09_sgbm_flow(ad: dict) -> None:
     for dx, dy in [(-0.42, 0), (0.42, 0), (0, -0.34), (0, 0.34)]:
         ax.annotate("", xy=(cx_h + dx * 0.25, cy_h + dy * 0.25), xytext=(cx_h + dx, cy_h + dy),
                     arrowprops=dict(arrowstyle="-|>", color="#5EEAD4", lw=1.6), zorder=6)
-    ax.text(cx_h, cy_h, "HH4", ha="center", va="center", fontsize=8.0, fontweight="bold", color="#FFFFFF", zorder=7)
+    ax.text(cx_h, cy_h, "HH4", ha="center", va="center", fontsize=10.2, fontweight="bold", color="#FFFFFF", zorder=7)
 
     fig.savefig(PPT_ASSET / "vis_s09_sgbm_flow.png", transparent=True, dpi=300)
     plt.close(fig)
@@ -795,16 +799,18 @@ def make_vis_s10_sgbm_params() -> None:
     cols = ["#10B981", "#0284C7", "#BE123C", "#BE123C", "#BE123C"]
     bars = ax1.bar(dd, pen, color=cols, width=0.64, edgecolor="white", lw=0.8)
     ax1.set_xticks(dd)
-    ax1.set_xticklabels(["0", "1", "2", "3", "≥4"], fontsize=8.0)
-    ax1.set_ylim(0, 1020)
-    ax1.set_title("视差跳变惩罚 (bs=5)", fontsize=8.6, fontweight="bold", color="#0F2942", pad=4)
-    ax1.set_xlabel("相邻像素 |Δd|", fontsize=7.8, color="#334155")
-    ax1.set_ylabel("代价惩罚", fontsize=7.8, color="#334155")
-    ax1.text(1, 240, "P1=200", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#0369A1")
-    ax1.text(3, 835, "P2=800", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#BE123C")
+    ax1.set_xticklabels(["0", "1", "2", "3", "≥4"], fontsize=9.8, fontweight="bold")
+    ax1.set_ylim(0, 1120)
+    ax1.set_title("视差跳变惩罚 (bs=5)", fontsize=10.8, fontweight="bold", color="#0F2942", pad=5)
+    ax1.set_xlabel("相邻像素 |Δd|", fontsize=9.8, fontweight="bold", color="#334155")
+    ax1.set_ylabel("代价惩罚", fontsize=9.8, fontweight="bold", color="#334155")
+    ax1.text(1, 245, "P1=200", ha="center", va="bottom", fontsize=9.4, fontweight="bold", color="#0369A1")
+    ax1.text(3, 845, "P2=800", ha="center", va="bottom", fontsize=9.4, fontweight="bold", color="#BE123C")
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.tick_params(labelsize=7.5)
+    ax1.tick_params(labelsize=9.2)
+    for lbl in ax1.get_yticklabels():
+        lbl.set_fontweight("bold")
     ax1.grid(axis="y", ls="--", alpha=0.35)
 
     # 右：HH4 四方向罗盘
@@ -821,7 +827,7 @@ def make_vis_s10_sgbm_params() -> None:
     for dx, dy in [(1.02, 0), (-1.02, 0), (0, 1.02), (0, -1.02)]:
         ax2.annotate("", xy=(dx * 0.34, dy * 0.34), xytext=(dx, dy),
                      arrowprops=dict(arrowstyle="-|>", color="#0D9488", lw=2.2))
-    ax2.set_title("HH4 四方向聚合", fontsize=8.6, fontweight="bold", color="#0F2942", pad=4)
+    ax2.set_title("HH4 四方向聚合", fontsize=10.8, fontweight="bold", color="#0F2942", pad=5)
 
     plt.tight_layout(pad=0.35)
     fig.savefig(PPT_ASSET / "vis_s10_sgbm_params.png", dpi=300, facecolor="#FFFFFF")
@@ -843,12 +849,12 @@ def make_vis_s11_valid_mask(ad: dict) -> None:
     for ax in axes:
         ax.axis("off")
     axes[0].imshow(disp_c)
-    axes[0].set_title("浮点视差 (raw / 16)", fontsize=8.4, fontweight="bold", color="#0F2942", pad=4)
+    axes[0].set_title("浮点视差 (raw / 16)", fontsize=10.4, fontweight="bold", color="#0F2942", pad=5)
     axes[1].imshow(vmask)
-    axes[1].set_title(f"valid_mask (有效 {res['valid_ratio']*100:.1f}%)", fontsize=8.4, fontweight="bold", color="#0F766E", pad=4)
-    fig.text(0.75, 0.05, "青色: 有效   深灰: 无效 NaN", ha="center", va="center",
-             fontsize=7.3, fontweight="bold", color="#475569")
-    plt.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.11, wspace=0.06)
+    axes[1].set_title(f"valid_mask ({res['valid_ratio']*100:.1f}%)", fontsize=10.4, fontweight="bold", color="#0F766E", pad=5)
+    fig.text(0.75, 0.055, "青: 有效   深灰: 无效 NaN", ha="center", va="center",
+             fontsize=9.4, fontweight="bold", color="#334155")
+    plt.subplots_adjust(left=0.02, right=0.98, top=0.83, bottom=0.13, wspace=0.06)
     fig.savefig(PPT_ASSET / "vis_s11_valid_mask.png", dpi=300, facecolor="#FFFFFF")
     plt.close(fig)
 
@@ -874,12 +880,12 @@ def make_vis_s12_lrc_compare(ad: dict) -> None:
     for ax in axes:
         ax.axis("off")
     axes[0].imshow(c_raw)
-    axes[0].set_title(f"默认 bs=5 (局部有效 {r_raw['valid_ratio']*100:.1f}%)", fontsize=8.0, fontweight="bold", color="#BE123C", pad=4)
+    axes[0].set_title(f"默认 bs=5 ({r_raw['valid_ratio']*100:.1f}%)", fontsize=10.2, fontweight="bold", color="#BE123C", pad=5)
     axes[1].imshow(c_flt)
-    axes[1].set_title(f"LRC+3×3 中值 ({r_flt['valid_ratio']*100:.1f}%)", fontsize=8.0, fontweight="bold", color="#0F766E", pad=4)
-    fig.text(0.50, 0.05, "遮挡与孤立噪点被置为无效 NaN，边界更干净", ha="center", va="center",
-             fontsize=7.3, fontweight="bold", color="#475569")
-    plt.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.11, wspace=0.06)
+    axes[1].set_title(f"LRC+中值 ({r_flt['valid_ratio']*100:.1f}%)", fontsize=10.2, fontweight="bold", color="#0F766E", pad=5)
+    fig.text(0.50, 0.055, "遮挡与孤立噪点置 NaN，边缘更干净", ha="center", va="center",
+             fontsize=9.4, fontweight="bold", color="#334155")
+    plt.subplots_adjust(left=0.02, right=0.98, top=0.83, bottom=0.13, wspace=0.06)
     fig.savefig(PPT_ASSET / "vis_s12_lrc_compare.png", dpi=300, facecolor="#FFFFFF")
     plt.close(fig)
 
@@ -901,11 +907,13 @@ def make_vis_s13_depth_preview(ad: dict) -> None:
     fig.patch.set_facecolor("#FFFFFF")
     im = ax.imshow(np.where(valid, d_mm, np.nan), cmap=cmap, vmin=lo, vmax=hi)
     ax.axis("off")
-    ax.set_title("Adirondack 近似深度 (浅灰 = NaN 保护区)", fontsize=8.4, fontweight="bold", color="#0F2942", pad=4)
-    cb = fig.colorbar(im, ax=ax, fraction=0.042, pad=0.025)
-    cb.set_label("相对深度 (mm)", fontsize=7.6, color="#334155")
-    cb.ax.tick_params(labelsize=7.2)
-    plt.subplots_adjust(left=0.02, right=0.88, top=0.86, bottom=0.04)
+    ax.set_title("近似深度 (浅灰=NaN 保护区)", fontsize=10.4, fontweight="bold", color="#0F2942", pad=5)
+    cb = fig.colorbar(im, ax=ax, fraction=0.045, pad=0.03)
+    cb.set_label("相对深度 (mm)", fontsize=9.6, fontweight="bold", color="#334155")
+    cb.ax.tick_params(labelsize=9.0)
+    for lbl in cb.ax.get_yticklabels():
+        lbl.set_fontweight("bold")
+    plt.subplots_adjust(left=0.02, right=0.84, top=0.83, bottom=0.04)
     fig.savefig(PPT_ASSET / "vis_s13_depth_preview.png", dpi=300, facecolor="#FFFFFF")
     plt.close(fig)
 
@@ -937,54 +945,54 @@ def make_vis_s15_cnn_arch(ad: dict) -> None:
     img_r = _bgr2rgb(cv2.resize(ad["r_bgr"], (128, 128)))
     ax.imshow(img_l, extent=(0.25, 1.38, 2.55, 3.68), zorder=3)
     ax.add_patch(patches.Rectangle((0.25, 2.55), 1.13, 1.13, fill=False, ec="#0D9488", lw=1.8, zorder=4))
-    ax.text(0.82, 3.88, "左图 RGB (3ch)", ha="center", va="center", fontsize=8.0, fontweight="bold", color="#0F766E")
+    ax.text(0.82, 3.92, "左图 (3ch)", ha="center", va="center", fontsize=10.2, fontweight="bold", color="#0F766E")
 
     ax.imshow(img_r, extent=(0.25, 1.38, 1.00, 2.13), zorder=3)
     ax.add_patch(patches.Rectangle((0.25, 1.00), 1.13, 1.13, fill=False, ec="#6D28D9", lw=1.8, zorder=4))
-    ax.text(0.82, 0.78, "右图 RGB (3ch)", ha="center", va="center", fontsize=8.0, fontweight="bold", color="#5B21B6")
+    ax.text(0.82, 0.72, "右图 (3ch)", ha="center", va="center", fontsize=10.2, fontweight="bold", color="#5B21B6")
 
     # 拼接箭头
-    ax.annotate("", xy=(2.05, 2.48), xytext=(1.44, 3.05), arrowprops=dict(arrowstyle="-|>", color="#0D9488", lw=1.6))
-    ax.annotate("", xy=(2.05, 2.22), xytext=(1.44, 1.62), arrowprops=dict(arrowstyle="-|>", color="#6D28D9", lw=1.6))
-    ax.text(1.75, 2.35, "拼接", ha="center", va="center", fontsize=7.6, fontweight="bold", color="#0F2942",
-            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="#94A3B8", lw=0.8), zorder=6)
+    ax.annotate("", xy=(2.05, 2.48), xytext=(1.44, 3.05), arrowprops=dict(arrowstyle="-|>", color="#0D9488", lw=1.8))
+    ax.annotate("", xy=(2.05, 2.22), xytext=(1.44, 1.62), arrowprops=dict(arrowstyle="-|>", color="#6D28D9", lw=1.8))
+    ax.text(1.75, 2.35, "拼接", ha="center", va="center", fontsize=9.6, fontweight="bold", color="#0F2942",
+            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="#94A3B8", lw=0.9), zorder=6)
 
     # 6 通道输入块 + 3 个 3D 卷积块
     blocks = [
-        (2.12, 1.05, 0.34, 2.55, 0.16, 0.22, "#CCFBF1", "#99F6E4", "#5EEAD4", "#0D9488", "6×128×128", "输入拼接\n(双目 RGB)"),
+        (2.12, 1.05, 0.34, 2.55, 0.16, 0.22, "#CCFBF1", "#99F6E4", "#5EEAD4", "#0D9488", "6×128×128", "输入拼接\n(双目)"),
         (3.52, 1.28, 0.48, 2.08, 0.20, 0.24, "#DDD6FE", "#EDE9FE", "#C4B5FD", "#6D28D9", "16×64×64", "Conv1\n+BN+ReLU"),
         (5.12, 1.54, 0.62, 1.56, 0.25, 0.25, "#BAE6FD", "#E0F2FE", "#7DD3FC", "#0284C7", "32×32×32", "Conv2\n+BN+ReLU"),
         (6.88, 1.78, 0.78, 1.08, 0.32, 0.26, "#A5F3FC", "#CFFAFE", "#67E8F9", "#0E7490", "64×16×16", "Conv3\n+BN+ReLU"),
     ]
     for i, (bx, by, bw, bh, dx, dy, f1, f2, f3, ec, dim, name) in enumerate(blocks):
         draw_cube(bx, by, bw, bh, dx, dy, f1, f2, f3, ec)
-        ax.text(bx + bw / 2 + dx * 0.4, by + bh + dy + 0.30, dim, ha="center", va="center",
-                fontsize=8.5, fontweight="bold", color="#0F2942")
+        ax.text(bx + bw / 2 + dx * 0.4, by + bh + dy + 0.33, dim, ha="center", va="center",
+                fontsize=10.6, fontweight="bold", color="#0F2942")
         ax.text(bx + bw / 2 + dx * 0.4, 0.56, name, ha="center", va="center",
-                fontsize=7.9, fontweight="bold", color=ec, linespacing=1.18)
+                fontsize=9.8, fontweight="bold", color=ec, linespacing=1.18)
         if i < len(blocks) - 1:
             nx = blocks[i + 1][0]
             ax.annotate("", xy=(nx - 0.06, 2.34), xytext=(bx + bw + dx + 0.06, 2.34),
-                        arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.6))
-            ax.text((bx + bw + dx + nx) / 2, 2.66, "s=2", ha="center", va="center", fontsize=7.0, color="#64748B", fontweight="bold")
+                        arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.8))
+            ax.text((bx + bw + dx + nx) / 2, 2.72, "s=2", ha="center", va="center", fontsize=9.2, color="#475569", fontweight="bold")
 
     # GAP + Dropout + FC + Sigmoid
-    ax.annotate("", xy=(8.66, 2.34), xytext=(8.04, 2.34), arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.6))
+    ax.annotate("", xy=(8.62, 2.34), xytext=(8.04, 2.34), arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.8))
     tails = [
-        (8.72, 1.76, 0.78, 1.16, "#FEF3C7", "#D97706", "GAP\n(64 维)"),
-        (9.82, 1.76, 0.84, 1.16, "#F1F5F9", "#475569", "Dropout\n(0.2)"),
-        (10.98, 1.76, 1.00, 1.16, "#FFE4E6", "#BE123C", "FC(1)\nSigmoid p"),
+        (8.66, 1.72, 0.88, 1.24, "#FEF3C7", "#D97706", "GAP\n(64 维)"),
+        (9.80, 1.72, 0.96, 1.24, "#F1F5F9", "#475569", "Dropout\n(0.2)"),
+        (11.02, 1.72, 1.06, 1.24, "#FFE4E6", "#BE123C", "FC(1)\nSigmoid"),
     ]
     for i, (tx, ty, tw, th, fc, ec, txt) in enumerate(tails):
         ax.add_patch(FancyBboxPatch((tx, ty), tw, th, boxstyle="round,pad=0.02,rounding_size=0.10",
-                                    fc=fc, ec=ec, lw=1.6, zorder=4))
-        ax.text(tx + tw / 2, ty + th / 2, txt, ha="center", va="center", fontsize=8.3, fontweight="bold", color="#0F2942", zorder=5)
+                                    fc=fc, ec=ec, lw=1.8, zorder=4))
+        ax.text(tx + tw / 2, ty + th / 2, txt, ha="center", va="center", fontsize=10.2, fontweight="bold", color="#0F2942", zorder=5)
         if i < len(tails) - 1:
             ax.annotate("", xy=(tails[i + 1][0] - 0.04, 2.34), xytext=(tx + tw + 0.04, 2.34),
-                        arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.5))
+                        arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.7))
 
-    ax.text(6.10, 4.44, "第一层卷积即融合左右双目 6 通道信息 → 同步捕获曝光失衡、极线错位与偏振串扰",
-            ha="center", va="center", fontsize=8.8, fontweight="bold", color="#5B21B6")
+    ax.text(6.10, 4.46, "首层卷积即融合双目 6 通道 → 同步捕获曝光失衡、错帧与串扰",
+            ha="center", va="center", fontsize=11.0, fontweight="bold", color="#5B21B6")
     plt.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
     fig.savefig(PPT_ASSET / "vis_s15_cnn_arch.png", dpi=300, facecolor="#FFFFFF")
     plt.close(fig)
@@ -1002,26 +1010,31 @@ def make_vis_s16_cnn_ablation(cn: dict) -> None:
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.35, 4.75), dpi=300, gridspec_kw={"height_ratios": [1.85, 1.0]})
     fig.patch.set_facecolor("#FFFFFF")
 
-    y = np.arange(len(keys))
-    bh = 0.35
-    b6 = ax1.barh(y + bh / 2, v6, height=bh, color="#6D28D9", label="6 通道双目 CNN")
-    b3 = ax1.barh(y - bh / 2, v3, height=bh, color="#F59E0B", label="3 通道单目 CNN")
+    y = np.arange(len(keys)) * 1.18
+    bh = 0.42
+    b6 = ax1.barh(y + bh / 2 + 0.02, v6, height=bh, color="#6D28D9", label="6 通道双目 CNN")
+    b3 = ax1.barh(y - bh / 2 - 0.02, v3, height=bh, color="#F59E0B", label="3 通道单目 CNN")
     ax1.set_yticks(y)
-    ax1.set_yticklabels(labels, fontsize=9.2, fontweight="bold", color="#0F2942")
+    ax1.set_yticklabels(labels, fontsize=11.2, fontweight="bold", color="#0F2942")
     ax1.invert_yaxis()
-    ax1.set_xlim(0, 122)
-    ax1.set_xlabel("异常召回率 (%)", fontsize=9.0, fontweight="bold", color="#334155")
-    ax1.set_title("6 类合成退化逐类召回对比（双目 6ch vs 单目 3ch）", fontsize=10.4, fontweight="bold", color="#0F2942", pad=22)
+    ax1.set_xlim(0, 128)
+    ax1.set_xlabel("异常召回率 (%)", fontsize=11.0, fontweight="bold", color="#334155")
+    ax1.set_title("6 类合成退化逐类召回对比（双目 6ch vs 单目 3ch）", fontsize=12.4, fontweight="bold", color="#0F2942", pad=28)
     for bar, val in zip(b6, v6):
-        ax1.text(val + 1.5, bar.get_y() + bar.get_height() / 2, f"{val:.0f}%", va="center", fontsize=8.0, fontweight="bold", color="#5B21B6")
+        ax1.text(val + 1.8, bar.get_y() + bar.get_height() / 2, f"{val:.0f}%", va="center", fontsize=9.4, fontweight="bold", color="#5B21B6")
     for bar, val in zip(b3, v3):
-        ax1.text(val + 1.5, bar.get_y() + bar.get_height() / 2, f"{val:.0f}%", va="center", fontsize=8.0, fontweight="bold", color="#B45309")
+        ax1.text(val + 1.8, bar.get_y() + bar.get_height() / 2, f"{val:.0f}%", va="center", fontsize=9.4, fontweight="bold", color="#B45309")
     # 高亮错帧差距
     diff_mis = v6[0] - v3[0]
-    ax1.text(101, 0.0, f"+{diff_mis:.0f}%", ha="center", va="center", fontsize=8.2, fontweight="bold", color="white",
-             bbox=dict(boxstyle="round,pad=0.2", fc="#BE123C", ec="none"))
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.00), ncol=2, fontsize=8.6,
-               frameon=False, handlelength=1.8, columnspacing=1.8)
+    ax1.text(105, 0.0, f"+{diff_mis:.0f}%", ha="center", va="center", fontsize=10.2, fontweight="bold", color="white",
+             bbox=dict(boxstyle="round,pad=0.22", fc="#BE123C", ec="none"))
+    leg1 = ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.00), ncol=2, fontsize=10.6,
+                      frameon=False, handlelength=1.8, columnspacing=1.8)
+    for t in leg1.get_texts():
+        t.set_fontweight("bold")
+    ax1.tick_params(axis="x", labelsize=10.0)
+    for lbl in ax1.get_xticklabels():
+        lbl.set_fontweight("bold")
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
     ax1.grid(axis="x", ls="--", alpha=0.40)
@@ -1034,13 +1047,16 @@ def make_vis_s16_cnn_ablation(cn: dict) -> None:
     yy = np.arange(3)
     bm = ax2.barh(yy, m_aucs, height=0.54, color=m_cols)
     ax2.set_yticks(yy)
-    ax2.set_yticklabels(m_names, fontsize=9.0, fontweight="bold", color="#0F2942")
+    ax2.set_yticklabels(m_names, fontsize=11.0, fontweight="bold", color="#0F2942")
     ax2.invert_yaxis()
-    ax2.set_xlim(0.5, 1.08)
-    ax2.set_xlabel("5 折分组 CV · ROC-AUC 均值", fontsize=9.0, fontweight="bold", color="#334155")
-    ax2.set_title("整体判别能力 (ROC-AUC) 消融对比", fontsize=10.2, fontweight="bold", color="#0F2942", pad=5)
+    ax2.set_xlim(0.45, 1.12)
+    ax2.set_xlabel("5 折分组 CV · ROC-AUC 均值", fontsize=10.8, fontweight="bold", color="#334155")
+    ax2.set_title("整体判别能力 (ROC-AUC) 消融对比", fontsize=12.2, fontweight="bold", color="#0F2942", pad=6)
     for bar, val, col in zip(bm, m_aucs, ["#0F766E", "#B45309", "#475569"]):
-        ax2.text(val + 0.01, bar.get_y() + bar.get_height() / 2, f"{val:.4f}", va="center", fontsize=8.8, fontweight="bold", color=col)
+        ax2.text(val + 0.012, bar.get_y() + bar.get_height() / 2, f"{val:.4f}", va="center", fontsize=11.0, fontweight="bold", color=col)
+    ax2.tick_params(axis="x", labelsize=10.0)
+    for lbl in ax2.get_xticklabels():
+        lbl.set_fontweight("bold")
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
     ax2.grid(axis="x", ls="--", alpha=0.40)
@@ -1083,17 +1099,17 @@ def make_vis_s17_gate_examples(pi: dict, jt: dict) -> None:
         cx = x0 + i * (cw + gap)
         ax.add_patch(FancyBboxPatch((cx, 0.08), cw, 2.58, boxstyle="round,pad=0.02,rounding_size=0.10",
                                     fc=(0.06, 0.12, 0.24, 0.88), ec=col, lw=1.7, zorder=1))
-        ax.text(cx + cw / 2, 2.46, f"{name}  |  {badge}", ha="center", va="center",
-                fontsize=8.7, fontweight="bold", color=col, zorder=3)
-        ax.imshow(_bgr2rgb(il), extent=(cx + 0.12, cx + cw / 2 - 0.04, 0.56, 2.24), aspect="auto", zorder=2)
-        ax.imshow(disp, extent=(cx + cw / 2 + 0.04, cx + cw - 0.12, 0.56, 2.24), aspect="auto", zorder=2)
-        ax.text(cx + cw * 0.27, 0.68, "输入", ha="center", va="center", fontsize=6.9, color="white",
-                bbox=dict(boxstyle="round,pad=0.12", fc="#0F172A", ec="none", alpha=0.75), zorder=4)
-        ax.text(cx + cw * 0.73, 0.68, "SGBM", ha="center", va="center", fontsize=6.9, color="white",
-                bbox=dict(boxstyle="round,pad=0.12", fc="#0F172A", ec="none", alpha=0.75), zorder=4)
-        ax.text(cx + cw / 2, 0.30,
-                f"CNN p = {rec['cnn_probability']:.3f}   ·   有效率 r = {rec['sgbm_valid_ratio_pct']:.1f}%",
-                ha="center", va="center", fontsize=8.0, fontweight="bold", color="#F8FAFC", zorder=3)
+        ax.text(cx + cw / 2, 2.42, f"{name} | {badge}", ha="center", va="center",
+                fontsize=10.8, fontweight="bold", color=col, zorder=3)
+        ax.imshow(_bgr2rgb(il), extent=(cx + 0.12, cx + cw / 2 - 0.04, 0.58, 2.18), aspect="auto", zorder=2)
+        ax.imshow(disp, extent=(cx + cw / 2 + 0.04, cx + cw - 0.12, 0.58, 2.18), aspect="auto", zorder=2)
+        ax.text(cx + cw * 0.27, 0.74, "输入", ha="center", va="center", fontsize=9.0, fontweight="bold", color="white",
+                bbox=dict(boxstyle="round,pad=0.14", fc="#0F172A", ec="none", alpha=0.80), zorder=4)
+        ax.text(cx + cw * 0.73, 0.74, "SGBM", ha="center", va="center", fontsize=9.0, fontweight="bold", color="white",
+                bbox=dict(boxstyle="round,pad=0.14", fc="#0F172A", ec="none", alpha=0.80), zorder=4)
+        ax.text(cx + cw / 2, 0.32,
+                f"p={rec['cnn_probability']:.3f}  ·  有效 r={rec['sgbm_valid_ratio_pct']:.1f}%",
+                ha="center", va="center", fontsize=10.2, fontweight="bold", color="#F8FAFC", zorder=3)
 
     fig.savefig(PPT_ASSET / "vis_s17_gate_examples.png", transparent=True, dpi=300)
     plt.close(fig)
