@@ -3,6 +3,7 @@
   "quality_threshold": 0.5,
   "min_valid_ratio": 0.25,
   "threshold_note": "quality_threshold 来自合成数据集 5 折分组验证集，min_valid_ratio 为课程演示经验初值；均非真实显微标定最优值。",
+  "real_micro_note": "3 组实拍显微双视图（透射曲霉菌丝、透射草履虫、反射铁板凹坑）提取自原始无标注演示图，经等尺寸裁剪、phaseCorrelate 整数行极线对齐与正视差方向统一，未修改亮度/色彩/对比度，且无微米绝对深度真值。第二道门控在可匹配重叠区 x >= numDisparities 统计有效率以消除左边界不可匹配死区偏差。",
   "test_summary": {
     "normal_accepted": 3,
     "normal_total": 3,
@@ -15,7 +16,7 @@
       "condition": "normal",
       "condition_cn": "正常可用",
       "cnn_probability": 0.0859,
-      "sgbm_valid_ratio_pct": 82.75,
+      "sgbm_valid_ratio_pct": 93.13,
       "decision_code": "accepted",
       "status": "允许进行视差或深度分析",
       "accepted": true
@@ -25,7 +26,7 @@
       "condition": "underexposed",
       "condition_cn": "欠曝/暗帧",
       "cnn_probability": 0.9908,
-      "sgbm_valid_ratio_pct": 70.33,
+      "sgbm_valid_ratio_pct": 79.15,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -35,7 +36,7 @@
       "condition": "overexposed",
       "condition_cn": "过曝饱和",
       "cnn_probability": 0.9853,
-      "sgbm_valid_ratio_pct": 67.98,
+      "sgbm_valid_ratio_pct": 76.51,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -45,7 +46,7 @@
       "condition": "gaussian_blur",
       "condition_cn": "高斯模糊",
       "cnn_probability": 0.8864,
-      "sgbm_valid_ratio_pct": 41.79,
+      "sgbm_valid_ratio_pct": 47.03,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -55,7 +56,7 @@
       "condition": "misaligned",
       "condition_cn": "图像错帧",
       "cnn_probability": 0.5408,
-      "sgbm_valid_ratio_pct": 13.65,
+      "sgbm_valid_ratio_pct": 15.36,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -65,7 +66,7 @@
       "condition": "exposure_imbalance",
       "condition_cn": "曝光失衡",
       "cnn_probability": 0.9998,
-      "sgbm_valid_ratio_pct": 32.86,
+      "sgbm_valid_ratio_pct": 36.98,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -75,7 +76,7 @@
       "condition": "mixed_crosstalk",
       "condition_cn": "串扰/混合退化",
       "cnn_probability": 0.9481,
-      "sgbm_valid_ratio_pct": 21.58,
+      "sgbm_valid_ratio_pct": 24.29,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -85,7 +86,7 @@
       "condition": "normal",
       "condition_cn": "正常可用",
       "cnn_probability": 0.0224,
-      "sgbm_valid_ratio_pct": 78.0,
+      "sgbm_valid_ratio_pct": 87.53,
       "decision_code": "accepted",
       "status": "允许进行视差或深度分析",
       "accepted": true
@@ -95,7 +96,7 @@
       "condition": "underexposed",
       "condition_cn": "欠曝/暗帧",
       "cnn_probability": 0.988,
-      "sgbm_valid_ratio_pct": 73.41,
+      "sgbm_valid_ratio_pct": 82.37,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -105,7 +106,7 @@
       "condition": "overexposed",
       "condition_cn": "过曝饱和",
       "cnn_probability": 0.7833,
-      "sgbm_valid_ratio_pct": 71.7,
+      "sgbm_valid_ratio_pct": 80.46,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -115,7 +116,7 @@
       "condition": "gaussian_blur",
       "condition_cn": "高斯模糊",
       "cnn_probability": 0.9675,
-      "sgbm_valid_ratio_pct": 53.8,
+      "sgbm_valid_ratio_pct": 60.37,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -125,7 +126,7 @@
       "condition": "misaligned",
       "condition_cn": "图像错帧",
       "cnn_probability": 0.619,
-      "sgbm_valid_ratio_pct": 14.47,
+      "sgbm_valid_ratio_pct": 16.24,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -135,7 +136,7 @@
       "condition": "exposure_imbalance",
       "condition_cn": "曝光失衡",
       "cnn_probability": 0.9995,
-      "sgbm_valid_ratio_pct": 43.59,
+      "sgbm_valid_ratio_pct": 48.91,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -145,7 +146,7 @@
       "condition": "mixed_crosstalk",
       "condition_cn": "串扰/混合退化",
       "cnn_probability": 0.9513,
-      "sgbm_valid_ratio_pct": 43.45,
+      "sgbm_valid_ratio_pct": 48.76,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -155,7 +156,7 @@
       "condition": "normal",
       "condition_cn": "正常可用",
       "cnn_probability": 0.0817,
-      "sgbm_valid_ratio_pct": 83.12,
+      "sgbm_valid_ratio_pct": 93.51,
       "decision_code": "accepted",
       "status": "允许进行视差或深度分析",
       "accepted": true
@@ -165,7 +166,7 @@
       "condition": "underexposed",
       "condition_cn": "欠曝/暗帧",
       "cnn_probability": 0.9797,
-      "sgbm_valid_ratio_pct": 71.81,
+      "sgbm_valid_ratio_pct": 80.79,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -175,7 +176,7 @@
       "condition": "overexposed",
       "condition_cn": "过曝饱和",
       "cnn_probability": 0.8995,
-      "sgbm_valid_ratio_pct": 52.67,
+      "sgbm_valid_ratio_pct": 59.26,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -185,7 +186,7 @@
       "condition": "gaussian_blur",
       "condition_cn": "高斯模糊",
       "cnn_probability": 0.4838,
-      "sgbm_valid_ratio_pct": 67.01,
+      "sgbm_valid_ratio_pct": 75.38,
       "decision_code": "accepted",
       "status": "允许进行视差或深度分析",
       "accepted": true
@@ -195,7 +196,7 @@
       "condition": "misaligned",
       "condition_cn": "图像错帧",
       "cnn_probability": 0.8716,
-      "sgbm_valid_ratio_pct": 16.18,
+      "sgbm_valid_ratio_pct": 18.2,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -205,7 +206,7 @@
       "condition": "exposure_imbalance",
       "condition_cn": "曝光失衡",
       "cnn_probability": 0.9998,
-      "sgbm_valid_ratio_pct": 23.41,
+      "sgbm_valid_ratio_pct": 26.33,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -215,7 +216,7 @@
       "condition": "mixed_crosstalk",
       "condition_cn": "串扰/混合退化",
       "cnn_probability": 0.9815,
-      "sgbm_valid_ratio_pct": 28.4,
+      "sgbm_valid_ratio_pct": 31.95,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false
@@ -223,37 +224,40 @@
   ],
   "real_micro_cases": [
     {
-      "case_id": "feather_01",
-      "description": "羽毛实拍 01（透射明场）",
-      "image_size": "612x512",
-      "lr_mean_abs_diff": 0.779,
-      "cnn_probability": 0.9952,
-      "sgbm_valid_ratio_pct": 0.0,
-      "disp_mean_px": null,
-      "decision_code": "cnn_reject",
-      "status": "CNN 判定为异常，建议重新采集",
-      "accepted": false
+      "case_id": "aspergillus_p16",
+      "description": "曲霉菌丝（透射明场 · 小视差）",
+      "image_size": "486x354",
+      "lr_mean_abs_diff": 25.016,
+      "cnn_probability": 0.3585,
+      "sgbm_valid_ratio_pct": 92.24,
+      "sgbm_full_valid_ratio_pct": 80.09,
+      "disp_mean_px": 27.67,
+      "decision_code": "accepted",
+      "status": "允许进行视差或深度分析",
+      "accepted": true
     },
     {
-      "case_id": "feather_02",
-      "description": "羽毛实拍 02（离焦/灰尘）",
-      "image_size": "612x512",
-      "lr_mean_abs_diff": 0.786,
-      "cnn_probability": 0.9952,
-      "sgbm_valid_ratio_pct": 0.0,
-      "disp_mean_px": null,
-      "decision_code": "cnn_reject",
-      "status": "CNN 判定为异常，建议重新采集",
-      "accepted": false
+      "case_id": "paramecium_3d_p18",
+      "description": "草履虫（透射明场 · 生物单细胞）",
+      "image_size": "341x255",
+      "lr_mean_abs_diff": 32.344,
+      "cnn_probability": 0.1982,
+      "sgbm_valid_ratio_pct": 30.47,
+      "sgbm_full_valid_ratio_pct": 24.76,
+      "disp_mean_px": 42.83,
+      "decision_code": "accepted",
+      "status": "允许进行视差或深度分析",
+      "accepted": true
     },
     {
-      "case_id": "dark_abnormal_01",
-      "description": "全暗异常帧 01",
-      "image_size": "612x512",
-      "lr_mean_abs_diff": 0.887,
-      "cnn_probability": 0.989,
-      "sgbm_valid_ratio_pct": 3.62,
-      "disp_mean_px": 16.82,
+      "case_id": "iron_pit_p17",
+      "description": "铁板凹坑（反射暗场 · 金属微缺陷）",
+      "image_size": "394x264",
+      "lr_mean_abs_diff": 7.853,
+      "cnn_probability": 0.9695,
+      "sgbm_valid_ratio_pct": 94.88,
+      "sgbm_full_valid_ratio_pct": 79.47,
+      "disp_mean_px": 32.64,
       "decision_code": "cnn_reject",
       "status": "CNN 判定为异常，建议重新采集",
       "accepted": false

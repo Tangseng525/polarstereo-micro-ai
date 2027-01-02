@@ -63,6 +63,8 @@ def main() -> None:
         )
 
     ts = jt["test_summary"]
+    rc = jt["real_micro_cases"]
+    r0, r1, r2 = rc[0], rc[1], rc[2]
     tex = TEMPLATE.read_text(encoding="utf-8")
     repls = {
         "%%FIGPATH%%": FIGS.as_posix(),
@@ -88,6 +90,15 @@ def main() -> None:
         "%%GATE_OK%%": f"{ts['normal_accepted']}/{ts['normal_total']}",
         "%%GATE_REJ%%": f"{ts['abnormal_rejected']}/{ts['abnormal_total']}",
         "%%NP_DIFF%%": f"{cn['numpy_export_max_prob_diff']:.2e}",
+        "%%R0_P%%": f"{r0['cnn_probability']:.4f}",
+        "%%R0_V%%": f"{r0['sgbm_valid_ratio_pct']:.1f}\\%",
+        "%%R0_D%%": f"{r0['disp_mean_px']:.1f}",
+        "%%R1_P%%": f"{r1['cnn_probability']:.4f}",
+        "%%R1_V%%": f"{r1['sgbm_valid_ratio_pct']:.1f}\\%",
+        "%%R1_D%%": f"{r1['disp_mean_px']:.1f}",
+        "%%R2_P%%": f"{r2['cnn_probability']:.4f}",
+        "%%R2_V%%": f"{r2['sgbm_valid_ratio_pct']:.1f}\\%",
+        "%%R2_D%%": f"{r2['disp_mean_px']:.1f}",
         "%%SGBM_ROWS%%": "\n".join(sg_rows),
         "%%CNN_ROWS%%": "\n".join(cn_rows),
         "%%REAL_ROWS%%": "\n".join(real_rows),

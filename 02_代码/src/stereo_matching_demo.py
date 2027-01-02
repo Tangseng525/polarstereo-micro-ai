@@ -192,11 +192,14 @@ def compute_sgbm_disparity(
     runtime_ms = (time.perf_counter() - t0) * 1000.0
     disparity = np.where(valid_mask, disparity, np.nan).astype(np.float32)
     valid_vals = disparity[valid_mask]
+    overlap_mask = valid_mask[:, num_disp:] if valid_mask.shape[1] > num_disp else valid_mask
+    overlap_valid_ratio = float(np.mean(overlap_mask))
 
     return {
         "disparity": disparity,
         "valid_mask": valid_mask,
         "valid_ratio": float(np.mean(valid_mask)),
+        "overlap_valid_ratio": overlap_valid_ratio,
         "num_disparities": int(num_disp),
         "block_size": int(bs),
         "scale_factor": float(scale),

@@ -27,6 +27,9 @@ __pycache__/
 03_报告/*.toc
 03_报告/*.synctex.gz
 
+# Office temporary lock files
+~$*
+
 # Heavy duplicate submission zip (individual deliverables remain organized)
 提交/02_完整代码_PolarStereo-Micro.zip
 提交/*.pdf

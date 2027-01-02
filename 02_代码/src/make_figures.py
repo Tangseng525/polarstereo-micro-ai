@@ -432,12 +432,12 @@ def make_fig06_real_micro_demo() -> None:
     setup_matplotlib_chinese()
     pipe = JointQualityGatePipeline(models_dir=MODEL_DIR)
     cases = [
-        ("feather_01", "羽毛实拍 01（透射明场）"),
-        ("feather_02", "羽毛实拍 02（离焦/灰尘）"),
-        ("dark_abnormal_01", "全暗异常帧 01"),
+        ("aspergillus_p16", "曲霉菌丝（透射明场 · 小视差）"),
+        ("paramecium_3d_p18", "草履虫（透射明场 · 生物单细胞）"),
+        ("iron_pit_p17", "铁板凹坑（反射暗场 · 金属微缺陷）"),
     ]
-    fig, axes = plt.subplots(3, 3, figsize=(11.8, 8.8), dpi=300, facecolor="white")
-    plt.subplots_adjust(hspace=0.34, wspace=0.14)
+    fig, axes = plt.subplots(3, 3, figsize=(12.2, 9.6), dpi=300, facecolor="white")
+    plt.subplots_adjust(hspace=0.38, wspace=0.22, top=0.90, bottom=0.05, left=0.03, right=0.95)
 
     for r, (cid, desc) in enumerate(cases):
         d = REAL_MICRO / cid
@@ -445,28 +445,81 @@ def make_fig06_real_micro_demo() -> None:
         right = imread_unicode(d / "im1.png")
         diff_map = np.mean(np.abs(left.astype(np.float32) - right.astype(np.float32)), axis=2)
         mean_diff = float(np.mean(diff_map))
+        diff_vmax = max(25.0, float(np.percentile(diff_map, 98)))
         res = pipe.run(left, right, sgbm_config=SGBMConfig(num_disparities=64, block_size=5, max_width=640), diagnostic_sgbm=True)
 
-        axes[r, 0].imshow(cv2.cvtColor(left, cv2.COLOR_BGR2RGB))
-        axes[r, 0].set_title(f"{desc}\n左图 ({left.shape[1]}×{left.shape[0]})", fontsize=9.8, fontweight="bold", color=NAVY)
-        axes[r, 0].axis("off")
+        disp = res["disparity"]
+        mask = res["valid_mask"]
+        valid_vals = disp[mask] if (disp is not None and mask is not None and np.any(mask)) else np.array([0.0, 1.0], dtype=np.float32)
+        d_lo = float(np.percentile(valid_vals, 2))
+        d_hi = float(np.percentile(valid_vals, 98))
+        if d_hi - d_lo < 1.0:
+            d_hi = d_lo + 1.0
+        d_mean = float(np.mean(valid_vals)) if valid_vals.size > 0 else 0.0
 
-        im_d = axes[r, 1].imshow(diff_map, cmap="inferno", vmin=0, vmax=20)
-        axes[r, 1].set_title(f"左右帧像素绝对差图\n均值 = {mean_diff:.2f} / 255", fontsize=9.8, fontweight="bold", color=AMBER)
-        axes[r, 1].axis("off")
-        fig.colorbar(im_d, ax=axes[r, 1], fraction=0.042, pad=0.03)
+        dc = str(res["decision_code"])
+        if dc == "accepted":
+            state_c = "#059669"
+            state_tag = "合格放行 · 可作视差分析"
+        elif dc == "sgbm_low_valid":
+            state_c = AMBER
+            state_tag = "有效区域过少 · 拦截输出"
+        else:
+            state_c = ROSE
+            state_tag = "CNN 拦截 · 暗场域偏移" if cid == "iron_pit_p17" else str(res["status"])
 
-        disp_col = colorize_disparity(res["disparity"], res["valid_mask"], vmax=32.0)
-        axes[r, 2].imshow(cv2.cvtColor(disp_col, cv2.COLOR_BGR2RGB))
-        axes[r, 2].set_title(
-            f"CNN 概率={res['cnn_probability']:.4f} | 有效率={(res['sgbm_valid_ratio'] or 0)*100:.1f}%\n"
-            f"[{res['status']}]",
-            fontsize=9.2, fontweight="bold", color=ROSE,
+        # 第 1 列：左图
+        ax0 = axes[r, 0]
+        ax0.imshow(cv2.cvtColor(left, cv2.COLOR_BGR2RGB))
+        ax0.set_title(f"{desc}\n左图 ({left.shape[1]}×{left.shape[0]})", fontsize=11.6, fontweight="bold", color=NAVY, pad=7)
+        ax0.set_xticks([])
+        ax0.set_yticks([])
+        for sp in ax0.spines.values():
+            sp.set_visible(True)
+            sp.set_edgecolor("#CBD5E1")
+            sp.set_linewidth(1.2)
+
+        # 第 2 列：左右帧像素绝对差图
+        ax1 = axes[r, 1]
+        im_d = ax1.imshow(diff_map, cmap="inferno", vmin=0, vmax=diff_vmax)
+        ax1.set_title(f"左右帧绝对差热图\n均值 = {mean_diff:.2f} / 255", fontsize=11.6, fontweight="bold", color=AMBER, pad=7)
+        ax1.set_xticks([])
+        ax1.set_yticks([])
+        for sp in ax1.spines.values():
+            sp.set_visible(True)
+            sp.set_edgecolor("#FCD34D")
+            sp.set_linewidth(1.3)
+        cb1 = fig.colorbar(im_d, ax=ax1, fraction=0.044, pad=0.03)
+        cb1.ax.tick_params(labelsize=9.2)
+        for t in cb1.ax.get_yticklabels():
+            t.set_fontweight("bold")
+
+        # 第 3 列：自适应范围 SGBM 视差伪彩图 + Turbo 色标
+        ax2 = axes[r, 2]
+        disp_col = colorize_disparity(disp, mask, vmin=d_lo, vmax=d_hi)
+        ax2.imshow(cv2.cvtColor(disp_col, cv2.COLOR_BGR2RGB))
+        ax2.set_title(
+            f"CNN={res['cnn_probability']:.4f} | 重叠有效={(res['sgbm_valid_ratio'] or 0)*100:.1f}% | 均值={d_mean:.1f} px\n"
+            f"[{state_tag}]",
+            fontsize=10.5, fontweight="bold", color=state_c, pad=7,
         )
-        axes[r, 2].axis("off")
+        ax2.set_xticks([])
+        ax2.set_yticks([])
+        for sp in ax2.spines.values():
+            sp.set_visible(True)
+            sp.set_edgecolor(state_c)
+            sp.set_linewidth(2.4)
 
-    fig.suptitle("真实显微实拍样本定性检查（无深度真值 · 仅作质检告警与视差有效性检查）",
-                 fontsize=13.2, fontweight="bold", color=NAVY, y=0.98)
+        sm = plt.cm.ScalarMappable(cmap="turbo", norm=plt.Normalize(vmin=d_lo, vmax=d_hi))
+        sm.set_array([])
+        cb2 = fig.colorbar(sm, ax=ax2, fraction=0.044, pad=0.03)
+        cb2.set_label("px", fontsize=9.2, fontweight="bold", color=NAVY)
+        cb2.ax.tick_params(labelsize=9.2)
+        for t in cb2.ax.get_yticklabels():
+            t.set_fontweight("bold")
+
+    fig.suptitle("真实显微双视图定性检查（经极线行对齐与正视差方向统一 · 无微米深度真值）",
+                 fontsize=14.6, fontweight="bold", color=NAVY, y=0.97)
     fig.savefig(FIG_DIR / "fig06_real_micro_demo.png", bbox_inches="tight", dpi=300)
     plt.close(fig)
 

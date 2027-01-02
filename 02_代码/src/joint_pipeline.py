@@ -131,7 +131,8 @@ class JointQualityGatePipeline:
                 "status": "CNN 判定为异常，建议重新采集",
                 "cnn_probability": cnn_prob,
                 "quality_threshold": q_thr,
-                "sgbm_valid_ratio": float(sgbm_res["valid_ratio"]) if sgbm_res is not None else None,
+                "sgbm_valid_ratio": float(sgbm_res["overlap_valid_ratio"]) if sgbm_res is not None else None,
+                "sgbm_full_valid_ratio": float(sgbm_res["valid_ratio"]) if sgbm_res is not None else None,
                 "min_valid_ratio": v_thr,
                 "disparity": sgbm_res["disparity"] if sgbm_res is not None else None,
                 "valid_mask": sgbm_res["valid_mask"] if sgbm_res is not None else None,
@@ -143,7 +144,8 @@ class JointQualityGatePipeline:
             }
 
         sgbm_res = compute_sgbm_disparity(l_bgr, r_bgr, sgbm_config)
-        valid_ratio = float(sgbm_res["valid_ratio"])
+        valid_ratio = float(sgbm_res["overlap_valid_ratio"])
+        full_valid_ratio = float(sgbm_res["valid_ratio"])
         if valid_ratio < v_thr:
             return {
                 "accepted": False,
@@ -152,6 +154,7 @@ class JointQualityGatePipeline:
                 "cnn_probability": cnn_prob,
                 "quality_threshold": q_thr,
                 "sgbm_valid_ratio": valid_ratio,
+                "sgbm_full_valid_ratio": full_valid_ratio,
                 "min_valid_ratio": v_thr,
                 "disparity": sgbm_res["disparity"],
                 "valid_mask": sgbm_res["valid_mask"],
@@ -172,6 +175,7 @@ class JointQualityGatePipeline:
             "cnn_probability": cnn_prob,
             "quality_threshold": q_thr,
             "sgbm_valid_ratio": valid_ratio,
+            "sgbm_full_valid_ratio": full_valid_ratio,
             "min_valid_ratio": v_thr,
             "disparity": sgbm_res["disparity"],
             "valid_mask": sgbm_res["valid_mask"],
@@ -234,9 +238,9 @@ def run_joint_gate_evaluation(
 
     real_records: List[Dict[str, object]] = []
     real_cases = [
-        ("feather_01", "羽毛实拍 01（透射明场）"),
-        ("feather_02", "羽毛实拍 02（离焦/灰尘）"),
-        ("dark_abnormal_01", "全暗异常帧 01"),
+        ("aspergillus_p16", "曲霉菌丝（透射明场 · 小视差）"),
+        ("paramecium_3d_p18", "草履虫（透射明场 · 生物单细胞）"),
+        ("iron_pit_p17", "铁板凹坑（反射暗场 · 金属微缺陷）"),
     ]
     for folder, desc in real_cases:
         d = real_micro_dir / folder
@@ -246,7 +250,7 @@ def run_joint_gate_evaluation(
         right = imread_unicode(d / "im1.png")
         cfg = SGBMConfig(num_disparities=64, block_size=5, max_width=640)
         res = pipe.run(left, right, sgbm_config=cfg, calib=None, diagnostic_sgbm=True)
-        # 计算左右图平均像素差，辅助说明旧版实拍采集状态
+        # 计算左右图平均像素差，辅助说明实拍视差强度
         abs_diff = float(np.mean(np.abs(left.astype(np.float32) - right.astype(np.float32))))
         real_records.append({
             "case_id": folder,
@@ -255,6 +259,7 @@ def run_joint_gate_evaluation(
             "lr_mean_abs_diff": round(abs_diff, 3),
             "cnn_probability": round(res["cnn_probability"], 4),
             "sgbm_valid_ratio_pct": round((res["sgbm_valid_ratio"] or 0.0) * 100.0, 2),
+            "sgbm_full_valid_ratio_pct": round((res["sgbm_full_valid_ratio"] or 0.0) * 100.0, 2),
             "disp_mean_px": round(float(np.nanmean(res["disparity"])), 2) if res["disparity"] is not None and np.any(np.isfinite(res["disparity"])) else None,
             "decision_code": res["decision_code"],
             "status": res["status"],
@@ -262,7 +267,7 @@ def run_joint_gate_evaluation(
         })
         print(
             f"[真实显微] {folder:<18s} | 左右均差={abs_diff:5.2f} | CNN异常概率={res['cnn_probability']:.4f} "
-            f"| SGBM有效={res['sgbm_valid_ratio']*100:5.1f}% | 判定={res['status']}"
+            f"| 重叠有效={res['sgbm_valid_ratio']*100:5.1f}% (全图={res['sgbm_full_valid_ratio']*100:5.1f}%) | 判定={res['status']}"
         )
 
     n_norm_ok = sum(1 for r in test_records if r["condition"] == "normal" and r["accepted"])
@@ -276,6 +281,7 @@ def run_joint_gate_evaluation(
         "quality_threshold": pipe.quality_threshold,
         "min_valid_ratio": pipe.min_valid_ratio,
         "threshold_note": "quality_threshold 来自合成数据集 5 折分组验证集，min_valid_ratio 为课程演示经验初值；均非真实显微标定最优值。",
+        "real_micro_note": "3 组实拍显微双视图（透射曲霉菌丝、透射草履虫、反射铁板凹坑）提取自原始无标注演示图，经等尺寸裁剪、phaseCorrelate 整数行极线对齐与正视差方向统一，未修改亮度/色彩/对比度，且无微米绝对深度真值。第二道门控在可匹配重叠区 x >= numDisparities 统计有效率以消除左边界不可匹配死区偏差。",
         "test_summary": {
             "normal_accepted": n_norm_ok,
             "normal_total": n_norm_tot,

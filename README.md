@@ -96,14 +96,28 @@
 ### 4. 联合门控验证与真实显微实拍定性检查
 
 - **独立测试集（`Adirondack / Pipes / Recycle`）**：正常帧放行 **`3/3`**，合成异常帧拦截 **`17/18`**（唯一漏检为 `Recycle` 模糊帧，`p = 0.4838 < 0.50`）。
-- **真实显微实拍（无深度真值，仅作质检告警与有效率检查）**：3 组样品左右帧像素平均绝对差仅为 `0.78–0.89`，SGBM 有效率仅 `0.0%–3.6%`，CNN 均以 `0.9890–0.9952` 高概率触发重采告警并拦截深度输出。
+- **真实显微实拍（无深度真值，仅作定性检查）**：从真实显微演示双视图中提取 3 组核心样品（经极线行对齐与正视差方向统一，未修改亮度/色彩/对比度）；第二道门控在可匹配重叠区 `x >= numDisparities` 统计有效率以消除左边界不可匹配死区偏差：
+  - `aspergillus_p16`（透射曲霉菌丝）：`CNN = 0.3585`，重叠有效率 `92.2%`（全图 `80.1%`），平均视差 `27.7 px` → **合格放行**；
+  - `paramecium_3d_p18`（透射草履虫 · 明场单细胞）：`CNN = 0.1982`，重叠有效率 `30.5%`（全图 `24.8%`），平均视差 `42.8 px` → **合格放行**；
+  - `iron_pit_p17`（反射铁板凹坑 · 暗场）：重叠有效率 `94.9%`（全图 `79.5%`），但暗场亮度触发室内明场训练 CNN 域偏移告警（`CNN = 0.9695`）→ **CNN 拦截告警**。
 
 <p align="center">
   <img src="docs/assets/figures/fig05_normal_vs_abnormal_gate.png" width="94%" alt="正常帧与异常帧视差对比及门控拦截">
 </p>
 
 <p align="center">
-  <img src="docs/assets/figures/fig06_real_micro_demo.png" width="84%" alt="真实显微图像定性检查">
+  <img src="docs/assets/figures/fig06_real_micro_demo.png" width="88%" alt="真实显微双视图定性检查">
+</p>
+
+### 5. 离线桌面端工作台（LCPG Optical Bench）
+
+<p align="center">
+  <img src="docs/assets/ui_real_micro_accepted.png" width="49%" alt="真实显微透射曲霉放行">
+  <img src="docs/assets/ui_real_micro_alert.png" width="49%" alt="真实显微反射暗场告警">
+</p>
+<p align="center">
+  <img src="docs/assets/ui_real_micro_3d.png" width="49%" alt="3D 相对形貌点云与剖面仪">
+  <img src="docs/assets/ui_degradation_compare.png" width="49%" alt="异常退化对抗控制台">
 </p>
 
 ---
@@ -113,8 +127,8 @@
 ```text
 ├── 02_代码/      # 双模块源码、模型权重（.pt/.npz）、JSON/CSV 指标、6 张图表、桌面端与单元测试
 ├── 03_报告/      # 14 页五章 LaTeX 源码与编译 PDF
-├── 04_PPT/       # 12 页精简汇报 PPT 与完整句式讲稿
-├── 05_视频/      # 1080p 30fps（130.7 s）汇报视频与 SRT 字幕
+├── 04_PPT/       # 20 页汇报 PPT（按评分标准 5 章节编排，CNN 先于 SGBM）与完整句式讲稿
+├── 05_视频/      # 1080p 30fps（169.7 s）汇报视频与 SRT 字幕
 ├── 06_截图/      # 离线桌面端运行与异常拦截截图
 └── docs/assets/  # README 封面横幅与 300 dpi 图表
 ```

@@ -104,14 +104,60 @@ def test_joint_gate_three_states() -> None:
     r_ok = pipe.run(tex_l, tex_r, sgbm_config=SGBMConfig(num_disparities=32), quality_threshold=1.0, min_valid_ratio=0.10)
     assert r_ok["decision_code"] == "accepted" and r_ok["accepted"] is True
 
+    # 4. 真实显微透射生物样本（曲霉菌丝与草履虫）使用重叠区有效率口径后均应正常放行
+    from io_utils import imread_unicode
+    rm_dir = CODE_ROOT / "data" / "sample_preview" / "real_micro"
+    for case_id in ("aspergillus_p16", "paramecium_3d_p18"):
+        cd = rm_dir / case_id
+        if (cd / "im0.png").exists() and (cd / "im1.png").exists():
+            rl = imread_unicode(cd / "im0.png")
+            rr = imread_unicode(cd / "im1.png")
+            res_m = pipe.run(rl, rr, sgbm_config=SGBMConfig(num_disparities=64, block_size=5, max_width=640))
+            assert res_m["decision_code"] == "accepted" and res_m["accepted"] is True, (
+                f"{case_id} 应正常放行，实得 {res_m['decision_code']} "
+                f"(CNN={res_m['cnn_probability']:.4f}, overlap={res_m['sgbm_valid_ratio']:.3f})"
+            )
+
 
 def test_desktop_app_smoke() -> None:
-    from PyQt5.QtWidgets import QApplication
+    from PyQt5.QtWidgets import QApplication, QWidget
     from desktop_app import PolarStereoLiteApp
     app = QApplication.instance() or QApplication([])
     win = PolarStereoLiteApp()
     win.show()
-    for i in range(3):
-        win.nav.set_active(i)
+
+    def _find_overlaps(root_w: QWidget) -> list[str]:
+        bad: list[str] = []
+        def _walk(container: QWidget) -> None:
+            direct = [c for c in container.children() if isinstance(c, QWidget) and c.isVisible()]
+            for i in range(len(direct)):
+                r1 = direct[i].geometry()
+                for j in range(i + 1, len(direct)):
+                    r2 = direct[j].geometry()
+                    inter = r1.intersected(r2)
+                    if inter.width() > 2 and inter.height() > 2:
+                        bad.append(
+                            f"{type(container).__name__}: {type(direct[i]).__name__}({r1.x()},{r1.y()},{r1.width()}x{r1.height()}) "
+                            f"<-> {type(direct[j]).__name__}({r2.x()},{r2.y()},{r2.width()}x{r2.height()})"
+                        )
+            for c in direct:
+                _walk(c)
+        _walk(root_w)
+        return bad
+
+    for w, h in ((1280, 680), (1560, 940), (1707, 987), (1920, 1017), (2560, 1392)):
+        win.resize(w, h)
+        for tab in range(3):
+            win.nav.set_active(tab)
+            app.processEvents()
+            hits = _find_overlaps(win)
+            assert not hits, f"{w}x{h} Tab{tab+1} 发现控件重叠：{hits[:5]}"
+        # 额外检查 Tab 1 的 3D 视图切换
+        win.nav.set_active(0)
+        win.btn_view_3d.click()
+        app.processEvents()
+        hits_3d = _find_overlaps(win)
+        assert not hits_3d, f"{w}x{h} Tab1-3D 发现控件重叠：{hits_3d[:5]}"
+        win.btn_view_2d.click()
         app.processEvents()
     win.close()

@@ -8,7 +8,9 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -72,26 +74,26 @@ def _build_narration() -> list[tuple[str, str]]:
     ts = jt["test_summary"]
 
     return [
-        ("欢迎审阅 PolarStereo-Micro 项目汇报。今天介绍我们给液晶 3D 显微系统设计的图像安检员方案。", "给液晶 3D 显微系统配一个“图像安检员”"),
-        ("系统的目标是在算高度之前先判断左右图能不能用；不能用就拦住，能用才算视差。", "先判“有没有毛病” · 再算“像素错开多少” · 最后决定“能不能出深度”"),
-        ("液晶偏振光栅让单物镜交替拍出左右两帧，但退化时 SGBM 不报错仍会输出错误视差图。", "LCPG 单光路分时成像与 SGBM 静默出错风险"),
-        ("像素视差只是原料，必须结合焦距、基线和标定零点偏移才能换算为物理深度。", "针孔模型：z = f · b / (d + doffs)"),
-        ("通过建立坐标、写出投影并左右相减，横向位置 X 被消去，深度只由视差决定。", "三步推导：X 在相减时消去，Z = f · b / d"),
-        ("忽略装调误差、缩放比例或远心成像前提都会造成偏移，因此本项目定位为可复现算法原型。", "公式成立不等于微米精度已经成立"),
-        ("整个流程分为五步：图像检查、CNN 质检、异常拦截、SGBM 匹配和合格输出。", "端到端五步流程：从左右图像到“放行 / 拦截”"),
-        ("我们修正了 PFM 字节序解析，按十二个场景族构造了四百五十对程序合成退化样本。", "Middlebury v3 · 12 物理场景族 · 450 对合成标签"),
-        ("SGBM 在灰度图上做代价计算与半全局平滑，输出浮点视差与有效掩膜。", "SGBM 作为不依赖训练数据的传统视觉基线"),
-        ("第一段代码定义五乘五窗口、搜索视差与平滑惩罚参数，并将范围向上取整为十六的倍数。", "代码讲解 1/4：SGBMConfig 与搜索视差边界"),
-        ("第二段代码调用匹配器计算视差，除以十六转成浮点，并用掩膜剔除无效和越界值。", "代码讲解 2/4：匹配计算与有效掩膜 valid_mask"),
-        ("第三段代码通过翻转图像计算反向视差，做左右一致性检查和中值滤波去除孤立噪声。", "代码讲解 3/4：LRC 检查（1.5 px）与 3×3 中值滤波"),
-        ("第四段代码按缩放比例同步调整焦距和偏移，标定缺失时返回空值而不编造微米深度。", "代码讲解 4/4：针孔近似深度换算与边界保护"),
-        (f"在十五个场景上，加入后处理使平均误差从 {s0['all15_epe']:.3f} 降至 {sf['all15_epe']:.3f} 像素，大窗口误差反而回升。", f"SGBM 实测：{s0['all15_epe']:.3f} → {sf['all15_epe']:.3f} px（Bad-3 {sf['all15_bad3']:.2f}%）"),
-        ("最小 CNN 把左右 RGB 拼成六通道输入，仅用两万四千余参数就能感知双目关系异常。", f"MinimalQualityCNN：{cn['params_6ch']:,} 参数 · 融合 NumPy 等价导出"),
-        (f"六通道 CNN 的 AUC 达到 {c6['roc_auc_mean']:.4f}，显著优于单目 {c3['roc_auc_mean']:.4f}，错帧召回从两成升至七成以上。", f"消融对比：6 通道 AUC {c6['roc_auc_mean']:.4f} vs 3 通道 {c3['roc_auc_mean']:.4f}"),
-        ("联合门控采用三态判定：异常概率超零点五直接拦截，有效视差低于零点二五同样不输出深度。", "三态联合门控：p > 0.50 拦截 · r < 0.25 覆盖不足 · 否则放行"),
-        (f"独立测试集实现正常全放行、异常拦截 {ts['abnormal_rejected']} 个，仅有一例接近阈值的模糊帧漏检。", f"指标解读：放行 {ts['normal_accepted']}/{ts['normal_total']} · 拦截 {ts['abnormal_rejected']}/{ts['abnormal_total']}"),
-        ("三组真实显微样例左右差极小且有效率极低，系统全部建议重采，但不宣称微米级绝对精度。", "真实显微 3 组：CNN >0.989 全拦截（定性告警）"),
-        ("最后请记住三句话：算法解耦分工、明确证据边界、诚实说明阈值性质。感谢审阅。", "结论与答辩口径 · 角色分工与参考文献"),
+        ("欢迎审阅 PolarStereo-Micro 项目汇报。本项目严格按照课程评分标准五部分展开，并先介绍最小 CNN 再介绍 SGBM。", "给液晶 3D 显微系统配一个“图像安检员”"),
+        ("第一部分是项目目标与需求分析。我们把任务拆解为双目二分类质检和立体匹配，明确了输入输出、量化指标与离线边界约束。", "目标需求：二分类质检 + SGBM 匹配 · 输入输出与约束"),
+        ("液晶偏振光栅让单物镜交替拍出左右两帧，但图像退化时 SGBM 不报错仍会输出错误视差图，因此必须前置安检。", "LCPG 单光路分时成像与 SGBM 静默出错风险"),
+        ("像素视差只是原料，必须结合焦距、基线和标定零点偏移才能按针孔模型换算为物理深度。", "物理换算：z = f · b / (d + doffs)"),
+        ("通过三角投影相减消去横向坐标 X，深度只由视差决定；但无标准台阶时仅输出相对轮廓，不能虚报微米绝对精度。", "三角推导与远心光路适用前提"),
+        ("第二部分是数据预处理。我们基于公开数据集按十二个物理场景族无泄漏划分，并构造了四百五十对合成退化样本。", "数据来源：12 物理场景族 · 450 对合成标签"),
+        ("预处理修正了 PFM 字节序，将无效值设为 NaN 并按重叠区统计有效率；输入归一化后用一点五倍权重补偿类别不平衡。", "预处理细节：解码修正 · 缺失处理 · 归一化 · 不平衡补偿"),
+        ("第三部分是模型设计与参数设置。系统先由最小 CNN 判断图像是否可用，再把合格图像交给 SGBM 计算视差。", "总体流程：先 CNN 质检拦截，再 SGBM 视差匹配"),
+        ("首先介绍模型一：MinimalQualityCNN。它把左右 RGB 拼成六通道输入，经三层卷积和全局平均池化，仅含两万四千三百零五个参数。", f"模型一 CNN：{cn['params_6ch']:,} 参数 · 六通道双目结构"),
+        ("CNN 采用加权二元交叉熵、余弦退火 Adam 优化器和五折分组交叉验证，并导出数值等价的融合 NumPy 权重实现离线部署。", "CNN 超参数表、正则化与免 PyTorch 融合导出"),
+        ("接着介绍模型二：SGBM 半全局立体匹配。它在灰度图上做代价聚合与平滑，参数直观可解释，无需训练数据。", "模型二 SGBM：半全局原理与超参数依据"),
+        ("第一段 SGBM 代码定义五乘五窗口和惩罚参数，调用匹配器计算浮点视差，并在可匹配重叠区统计有效覆盖率。", "SGBM 代码 1/3：参数、匹配计算与重叠有效率"),
+        ("第二段代码通过水平翻转计算反向视差，执行左右一致性检查与三乘三中值滤波，有效清除遮挡与孤立噪点。", "SGBM 代码 2/3：LRC 检查（1.5 px）与中值清洗"),
+        ("第三段代码在标定完整时按缩放比例换算近似深度；缺乏标定时严格返回空值，避免编造微米级高度。", "SGBM 代码 3/3：针孔近似深度换算与边界保护"),
+        (f"第四部分是实验结果分析。先看 CNN 消融：六通道 AUC 达 {c6['roc_auc_mean']:.4f}，显著优于单目 {c3['roc_auc_mean']:.4f}，错帧召回升至七成以上。", f"实验一 CNN 消融：6ch AUC {c6['roc_auc_mean']:.4f} vs 3ch {c3['roc_auc_mean']:.4f}"),
+        (f"再看 SGBM 基准对比：十五个场景上，加入后处理使平均误差从 {s0['all15_epe']:.3f} 降至 {sf['all15_epe']:.3f} 像素，大窗口误差反而回升。", f"实验二 SGBM 对比：{s0['all15_epe']:.3f} → {sf['all15_epe']:.3f} px（Bad-3 {sf['all15_bad3']:.2f}%）"),
+        ("联合门控采用三态判定：CNN 异常概率超零点五直接拦截，重叠区有效率低于零点二五同样阻断深度输出。", "实验三 联合门控：p > 0.50 拦截 · 重叠 r < 0.25 拒算"),
+        (f"将核心数字翻译成大白话：双目 CNN 召回率达百分之九十二，SGBM 误差降约两成四，独立测试集放行 {ts['normal_accepted']} 拦截 {ts['abnormal_rejected']}。", f"指标汇总：CNN 召回 92.0% · SGBM 降 24% · 测试 {ts['abnormal_rejected']}/{ts['abnormal_total']}"),
+        ("真实显微三组双视图经极线对齐后，透射曲霉与草履虫均正常放行，反射铁板暗场触发域偏移告警，但不宣称微米绝对误差。", "实验四 真实显微：曲霉与草履虫放行 · 铁板暗场告警"),
+        ("第五部分是总结与改进建议。后续将采集真实标注集解决暗场域偏移、提升错帧召回，并完成标准台阶微米级标定。感谢审阅。", "项目总结、局限剖析、三条改进建议与参考文献"),
     ]
 
 
@@ -128,24 +130,62 @@ def _fmt_srt(sec: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
+def _sapi_fallback_to_mp3(spoken: str, out_mp3: Path, rate_str: str) -> None:
+    """离线兜底：使用 Windows SAPI (Microsoft Huihui Desktop) 合成 WAV 再转 MP3。"""
+    txt_p = out_mp3.with_suffix(".txt")
+    wav_p = out_mp3.with_suffix(".wav")
+    txt_p.write_text(spoken, encoding="utf-8")
+    sapi_rate = 2 if "+2" in rate_str else 1
+    ps = (
+        "$ErrorActionPreference = 'Stop'; "
+        "Add-Type -AssemblyName System.Speech; "
+        "$sp = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        "$sp.SelectVoice('Microsoft Huihui Desktop'); "
+        f"$sp.Rate = {sapi_rate}; "
+        f"$sp.SetOutputToWaveFile('{str(wav_p)}'); "
+        f"$t = Get-Content -Raw -Encoding UTF8 '{str(txt_p)}'; "
+        "$sp.Speak($t); "
+        "$sp.Dispose()"
+    )
+    subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, timeout=60)
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", str(wav_p), "-c:a", "libmp3lame", "-q:a", "4", str(out_mp3)],
+        check=True,
+    )
+    for tmp_f in (txt_p, wav_p):
+        if tmp_f.exists():
+            tmp_f.unlink()
+
+
 async def _tts_all(scripts: list[tuple[str, str]], out_dir: Path, rate: str) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    env_proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY") or None
     mp3s = []
     for i, (spoken, _) in enumerate(scripts, 1):
-        fp = out_dir / f"nar_{i:02d}.mp3"
+        h = hashlib.md5((spoken + "|" + rate + "|" + VOICE).encode("utf-8")).hexdigest()[:8]
+        fp = out_dir / f"nar_{i:02d}_{h}.mp3"
+        if fp.exists() and fp.stat().st_size > 2048:
+            mp3s.append(fp)
+            continue
         last_err = None
-        for attempt in range(4):
+        for attempt in range(5):
+            # 优先走环境变量代理，偶数次失败后交替尝试直连
+            use_proxy = env_proxy if (env_proxy and attempt % 2 == 0) else None
             try:
-                comm = edge_tts.Communicate(spoken, VOICE, rate=rate)
+                comm = edge_tts.Communicate(
+                    spoken, VOICE, rate=rate,
+                    proxy=use_proxy, connect_timeout=30, receive_timeout=60,
+                )
                 await comm.save(str(fp))
-                if fp.exists() and fp.stat().st_size > 1024:
+                if fp.exists() and fp.stat().st_size > 2048:
                     last_err = None
                     break
             except Exception as e:
                 last_err = e
                 await asyncio.sleep(1.5 * (attempt + 1))
         if last_err is not None:
-            raise last_err
+            print(f"    [告警] 第 {i:02d} 页 edge-tts 5 次失败（{type(last_err).__name__}），切换本机 SAPI 离线语音兜底")
+            _sapi_fallback_to_mp3(spoken, fp, rate)
         mp3s.append(fp)
     return mp3s
 
@@ -153,12 +193,21 @@ async def _tts_all(scripts: list[tuple[str, str]], out_dir: Path, rate: str) -> 
 def main() -> None:
     VID_DIR.mkdir(parents=True, exist_ok=True)
     SUBMIT_DIR.mkdir(parents=True, exist_ok=True)
-    if TMP.exists():
-        shutil.rmtree(TMP, ignore_errors=True)
     TMP.mkdir(parents=True, exist_ok=True)
+    frame_dir = TMP / "frames"
+    seg_dir = TMP / "segs"
+    for d in (frame_dir, seg_dir):
+        if d.exists():
+            shutil.rmtree(d, ignore_errors=True)
 
-    print("[1/4] PowerPoint COM 导出 20 页 1080p PNG...")
-    slides = _export_slides_via_powerpoint(PPTX, SLIDE_DIR, expected=20)
+    existing_slides = sorted(SLIDE_DIR.glob("slide*.png")) if SLIDE_DIR.exists() else []
+    ppt_mtime = PPTX.stat().st_mtime
+    if len(existing_slides) >= 20 and min(s.stat().st_mtime for s in existing_slides[:20]) >= ppt_mtime:
+        print("[1/4] 复用已导出的最新 20 页 1080p PNG...")
+        slides = existing_slides[:20]
+    else:
+        print("[1/4] PowerPoint COM 导出 20 页 1080p PNG...")
+        slides = _export_slides_via_powerpoint(PPTX, SLIDE_DIR, expected=20)
 
     scripts = _build_narration()
     draft = ROOT / "04_PPT" / "汇报讲稿.md"
@@ -167,7 +216,7 @@ def main() -> None:
         lines.append(f"## 第 {i:02d} 页\n\n{spoken}\n")
     draft.write_text("\n".join(lines), encoding="utf-8")
 
-    print("[2/4] 合成 edge-tts 中文神经旁白...")
+    print("[2/4] 合成 edge-tts 中文神经旁白（透传代理 + 断点缓存）...")
     audio_dir = TMP / "audio"
     mp3s = asyncio.run(_tts_all(scripts, audio_dir, rate="+10%"))
     durs = [_audio_duration(m) for m in mp3s]
@@ -180,8 +229,6 @@ def main() -> None:
         print(f"    加速后总时长：{total_dur:.2f} s")
 
     print("[3/4] 合成圆角硬字幕帧与分段 mp4...")
-    frame_dir = TMP / "frames"
-    seg_dir = TMP / "segs"
     seg_dir.mkdir(parents=True, exist_ok=True)
     segs = []
     srt_lines = []
