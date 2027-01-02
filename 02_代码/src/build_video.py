@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""生成 12 页精简双模块方案 1080p 30fps 汇报视频（严格 ≤180s，目标 110–135s）。
+"""生成 20 页汇报 PPT 对应的 1080p 30fps 视频（严格 ≤180s，目标 150–170s）。
 
-步骤：PowerPoint COM 导出 12 页 1080p PNG -> edge-tts 旁白 -> Pillow 圆角硬字幕 -> ffmpeg 合成。
+步骤：PowerPoint COM 导出 20 页 1080p PNG -> edge-tts 旁白（含重试）-> Pillow 硬字幕 -> ffmpeg 合成。
 同步生成完整句式讲稿 `04_PPT/汇报讲稿.md` 与 `05_视频/PolarStereo-Micro_汇报视频.srt`。
 """
 
@@ -25,7 +25,7 @@ SLIDE_DIR = TMP / "slides_1080p"
 VID_DIR = ROOT / "05_视频"
 SUBMIT_DIR = ROOT / "提交"
 VOICE = "zh-CN-YunxiNeural"
-TARGET_MAX_SEC = 165.0
+TARGET_MAX_SEC = 172.0
 
 
 def _font(px: int) -> ImageFont.FreeTypeFont:
@@ -35,7 +35,7 @@ def _font(px: int) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-def _export_slides_via_powerpoint(pptx: Path, out_dir: Path, expected: int = 12) -> list[Path]:
+def _export_slides_via_powerpoint(pptx: Path, out_dir: Path, expected: int = 20) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     for f in out_dir.glob("slide*.png"):
         f.unlink()
@@ -56,7 +56,7 @@ try {{
     [System.Runtime.Interopservices.Marshal]::ReleaseComObject($ppt) | Out-Null
 }}
 """
-    subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, timeout=180)
+    subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, timeout=240)
     slides = sorted(out_dir.glob("slide*.png"))
     if len(slides) < expected:
         raise RuntimeError(f"PowerPoint 导出页数不足：{len(slides)}/{expected}")
@@ -72,54 +72,26 @@ def _build_narration() -> list[tuple[str, str]]:
     ts = jt["test_summary"]
 
     return [
-        (
-            "欢迎审阅 PolarStereo-Micro 项目汇报。本方案采用 SGBM 双目立体匹配与最小 CNN 质量分类的精简联合门控架构。",
-            "PolarStereo-Micro · SGBM 与最小 CNN 帧质量分类联合门控",
-        ),
-        (
-            "在生物微结构与材料表面三维观测中，单光路液晶偏振光栅分时拍出左右两帧，通过水平视差恢复相对高度。",
-            "单物镜 + LCPG 分时双视角采集，由水平视差恢复相对高度",
-        ),
-        (
-            "系统仅保留两个职责解耦的模块：最小 CNN 判断图像是否可用，SGBM 计算合格图像对的视差和有效掩膜。",
-            "双模块串联：CNN 判可用性 · SGBM 算像素视差与有效掩膜",
-        ),
-        (
-            "数据部分修正了 PFM 字节序解析错误，将变体归并为十二个物理场景族，并构造四百五十对六类合成退化样本。",
-            "修正 PFM 解析 · 12 物理场景族 · 450 对合成退化标签",
-        ),
-        (
-            "模块一采用 SGBM HH4 模式与五乘五匹配窗口，过滤无效像素后，标定完备时按针孔公式近似换算深度。",
-            "SGBM HH4（bs=5, P1=200, P2=800）· 有效掩膜过滤无效视差",
-        ),
-        (
-            "模块二将左右 RGB 拼接为六通道输入，经三层卷积与全局池化，以两万四千余参数输出异常概率并支持融合 NumPy 推理。",
-            f"MinimalQualityCNN（{cn['params_6ch']:,} 参数）· 融合 NumPy 等价导出",
-        ),
-        (
-            "三态联合门控先由 CNN 拦截异常图像，再检查 SGBM 有效视差比例，只有两项均达标才允许输出视差或近似深度。",
-            "三态联合决策：CNN 拦截 / 有效视差过少 / 合格放行输出",
-        ),
-        (
-            f"在十五个 Middlebury 场景上，默认配置平均误差为 {s0['all15_epe']:.3f} 像素，加入左右一致性检查和中值滤波后降至 {sf['all15_epe']:.3f} 像素。",
-            f"实验一：SGBM 默认 EPE {s0['all15_epe']:.3f} px · 滤波后 {sf['all15_epe']:.3f} px",
-        ),
-        (
-            f"五折分组交叉验证中，六通道 CNN 的 AUC 达到 {c6['roc_auc_mean']:.4f}，显著优于三通道单目消融的 {c3['roc_auc_mean']:.4f}，错帧召回提升明显。",
-            f"实验二：6 通道 AUC {c6['roc_auc_mean']:.4f} vs 3 通道单目 {c3['roc_auc_mean']:.4f}",
-        ),
-        (
-            f"在三组独立测试场景上，门控实现正常全放行、异常拦截 {ts['abnormal_rejected']} 个；三组重合的真实显微暗帧也被全部拦截。",
-            f"实验三：测试集放行 {ts['normal_accepted']}/{ts['normal_total']} · 拦截 {ts['abnormal_rejected']}/{ts['abnormal_total']} · 实拍暗帧全拦截",
-        ),
-        (
-            "总结而言，双模块方案轻量且可解释，后续将补充真实故障标注、提升错帧检测分辨率并完成标准台阶微米标定。",
-            "结论与展望：真实标注 · 提升分辨率 · 台阶绝对高度标定",
-        ),
-        (
-            "最后是项目角色分工与复现说明，全部实验指标均由同一批运行日志自动生成。感谢审阅。",
-            "项目角色分工 · 完整代码与数据日志可一键复现",
-        ),
+        ("欢迎审阅 PolarStereo-Micro 项目汇报。今天介绍我们给液晶 3D 显微系统设计的图像安检员方案。", "给液晶 3D 显微系统配一个“图像安检员”"),
+        ("系统的目标是在算高度之前先判断左右图能不能用；不能用就拦住，能用才算视差。", "先判“有没有毛病” · 再算“像素错开多少” · 最后决定“能不能出深度”"),
+        ("液晶偏振光栅让单物镜交替拍出左右两帧，但退化时 SGBM 不报错仍会输出错误视差图。", "LCPG 单光路分时成像与 SGBM 静默出错风险"),
+        ("像素视差只是原料，必须结合焦距、基线和标定零点偏移才能换算为物理深度。", "针孔模型：z = f · b / (d + doffs)"),
+        ("通过建立坐标、写出投影并左右相减，横向位置 X 被消去，深度只由视差决定。", "三步推导：X 在相减时消去，Z = f · b / d"),
+        ("忽略装调误差、缩放比例或远心成像前提都会造成偏移，因此本项目定位为可复现算法原型。", "公式成立不等于微米精度已经成立"),
+        ("整个流程分为五步：图像检查、CNN 质检、异常拦截、SGBM 匹配和合格输出。", "端到端五步流程：从左右图像到“放行 / 拦截”"),
+        ("我们修正了 PFM 字节序解析，按十二个场景族构造了四百五十对程序合成退化样本。", "Middlebury v3 · 12 物理场景族 · 450 对合成标签"),
+        ("SGBM 在灰度图上做代价计算与半全局平滑，输出浮点视差与有效掩膜。", "SGBM 作为不依赖训练数据的传统视觉基线"),
+        ("第一段代码定义五乘五窗口、搜索视差与平滑惩罚参数，并将范围向上取整为十六的倍数。", "代码讲解 1/4：SGBMConfig 与搜索视差边界"),
+        ("第二段代码调用匹配器计算视差，除以十六转成浮点，并用掩膜剔除无效和越界值。", "代码讲解 2/4：匹配计算与有效掩膜 valid_mask"),
+        ("第三段代码通过翻转图像计算反向视差，做左右一致性检查和中值滤波去除孤立噪声。", "代码讲解 3/4：LRC 检查（1.5 px）与 3×3 中值滤波"),
+        ("第四段代码按缩放比例同步调整焦距和偏移，标定缺失时返回空值而不编造微米深度。", "代码讲解 4/4：针孔近似深度换算与边界保护"),
+        (f"在十五个场景上，加入后处理使平均误差从 {s0['all15_epe']:.3f} 降至 {sf['all15_epe']:.3f} 像素，大窗口误差反而回升。", f"SGBM 实测：{s0['all15_epe']:.3f} → {sf['all15_epe']:.3f} px（Bad-3 {sf['all15_bad3']:.2f}%）"),
+        ("最小 CNN 把左右 RGB 拼成六通道输入，仅用两万四千余参数就能感知双目关系异常。", f"MinimalQualityCNN：{cn['params_6ch']:,} 参数 · 融合 NumPy 等价导出"),
+        (f"六通道 CNN 的 AUC 达到 {c6['roc_auc_mean']:.4f}，显著优于单目 {c3['roc_auc_mean']:.4f}，错帧召回从两成升至七成以上。", f"消融对比：6 通道 AUC {c6['roc_auc_mean']:.4f} vs 3 通道 {c3['roc_auc_mean']:.4f}"),
+        ("联合门控采用三态判定：异常概率超零点五直接拦截，有效视差低于零点二五同样不输出深度。", "三态联合门控：p > 0.50 拦截 · r < 0.25 覆盖不足 · 否则放行"),
+        (f"独立测试集实现正常全放行、异常拦截 {ts['abnormal_rejected']} 个，仅有一例接近阈值的模糊帧漏检。", f"指标解读：放行 {ts['normal_accepted']}/{ts['normal_total']} · 拦截 {ts['abnormal_rejected']}/{ts['abnormal_total']}"),
+        ("三组真实显微样例左右差极小且有效率极低，系统全部建议重采，但不宣称微米级绝对精度。", "真实显微 3 组：CNN >0.989 全拦截（定性告警）"),
+        ("最后请记住三句话：算法解耦分工、明确证据边界、诚实说明阈值性质。感谢审阅。", "结论与答辩口径 · 角色分工与参考文献"),
     ]
 
 
@@ -127,17 +99,17 @@ def _draw_subtitle_frame(slide_png: Path, text: str, out_png: Path) -> None:
     im = Image.open(slide_png).convert("RGBA")
     ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    font = _font(30)
+    font = _font(28)
     bbox = d.textbbox((0, 0), text, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    pad_x, pad_y = 34, 14
+    pad_x, pad_y = 32, 12
     bw, bh = tw + 2 * pad_x, th + 2 * pad_y
     bx = (im.width - bw) // 2
-    by = im.height - bh - 34
-    d.rounded_rectangle((bx, by, bx + bw, by + bh), radius=18, fill=(8, 19, 38, 208), outline=(94, 234, 212, 165), width=2)
+    by = im.height - bh - 26
+    d.rounded_rectangle((bx, by, bx + bw, by + bh), radius=16, fill=(8, 19, 38, 210), outline=(94, 234, 212, 165), width=2)
     d.text((bx + pad_x, by + pad_y - 3), text, font=font, fill=(248, 250, 255, 255))
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    Image.alpha_composite(im, ov).convert("RGB").save(out_png, quality=95)
+    Image.alpha_composite(im, ov).convert("RGB").save(out_png, quality=94)
 
 
 def _audio_duration(mp3: Path) -> float:
@@ -185,24 +157,24 @@ def main() -> None:
         shutil.rmtree(TMP, ignore_errors=True)
     TMP.mkdir(parents=True, exist_ok=True)
 
-    print("[1/4] PowerPoint COM 导出 12 页 1080p PNG...")
-    slides = _export_slides_via_powerpoint(PPTX, SLIDE_DIR, expected=12)
+    print("[1/4] PowerPoint COM 导出 20 页 1080p PNG...")
+    slides = _export_slides_via_powerpoint(PPTX, SLIDE_DIR, expected=20)
 
     scripts = _build_narration()
     draft = ROOT / "04_PPT" / "汇报讲稿.md"
-    lines = ["# PolarStereo-Micro 汇报讲稿（12 页精简双模块版）\n"]
+    lines = ["# PolarStereo-Micro 汇报讲稿（20 页完整草稿版）\n"]
     for i, (spoken, _) in enumerate(scripts, 1):
         lines.append(f"## 第 {i:02d} 页\n\n{spoken}\n")
     draft.write_text("\n".join(lines), encoding="utf-8")
 
     print("[2/4] 合成 edge-tts 中文神经旁白...")
     audio_dir = TMP / "audio"
-    mp3s = asyncio.run(_tts_all(scripts, audio_dir, rate="+6%"))
+    mp3s = asyncio.run(_tts_all(scripts, audio_dir, rate="+10%"))
     durs = [_audio_duration(m) for m in mp3s]
     total_dur = sum(durs)
     print(f"    初始总时长：{total_dur:.2f} s")
     if total_dur > TARGET_MAX_SEC:
-        mp3s = asyncio.run(_tts_all(scripts, audio_dir, rate="+20%"))
+        mp3s = asyncio.run(_tts_all(scripts, audio_dir, rate="+22%"))
         durs = [_audio_duration(m) for m in mp3s]
         total_dur = sum(durs)
         print(f"    加速后总时长：{total_dur:.2f} s")
@@ -223,7 +195,7 @@ def main() -> None:
             "-loop", "1", "-framerate", "30", "-i", str(fr),
             "-i", str(mp3),
             "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
-            "-preset", "veryfast", "-crf", "21",
+            "-preset", "veryfast", "-crf", "22",
             "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
             "-shortest", str(seg),
         ], check=True)

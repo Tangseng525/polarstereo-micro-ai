@@ -21,9 +21,15 @@
 │   ├── build_ppt.py             # 12 页精简技术汇报 PPT 动态生成
 │   ├── build_video.py           # 1080p 30fps ≤3 分钟汇报视频合成（edge-tts + 硬字幕）
 │   └── audit_and_package.py     # 代码 zip 打包与全仓库隐私零泄露阻断扫描
-├── data/sample_preview/         # 轻量化示例实拍显微预览图（612×512）
-├── outputs/                     # 模型权重（.pt/.npz）、真实 JSON/CSV 指标与 6 张图表
-├── tests/                       # pytest 自动化单元测试（6 项）
+├── data/
+│   ├── sample_preview/real_micro/          # 内置轻量化实拍显微样例（612×512）
+│   └── middlebury_v3/MiddEval3/trainingQ/  # 需自行放置公开数据集（im0.png, im1.png, disp0GT.pfm, mask0nocc.png, calib.txt）
+├── outputs/
+│   ├── logs/experiment_run_log.json        # 复现环境、随机种子、指标汇总与单测日志
+│   ├── metrics/                            # SGBM、CNN、联合门控 JSON/CSV 指标
+│   ├── models/                             # .pt 训练权重与 .npz Conv+BN 融合 NumPy 权重
+│   └── figures/                            # 6 张 300 dpi 科研图表
+├── tests/                                  # pytest 自动化单元测试（6 项）
 ├── requirements.txt
 └── 启动工作台.bat                # Windows 一键启动离线桌面端
 ```

@@ -1,0 +1,95 @@
+{
+  "generated_at": "2027-01-02T11:50:15",
+  "environment": {
+    "python": "3.12.7",
+    "os": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "opencv": "4.10.0",
+    "torch": "2.14.1+cu130",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "sklearn": "1.5.1"
+  },
+  "reproducibility": {
+    "primary_seed": 42,
+    "cv_seeds": [
+      42,
+      2025,
+      2026
+    ],
+    "split_protocol": "12 physical scene families (zero leakage); 5-fold StratifiedGroupKFold",
+    "data_root": "data/middlebury_v3/MiddEval3/trainingQ",
+    "real_micro_root": "data/sample_preview/real_micro"
+  },
+  "key_results": {
+    "sgbm_default_all15_epe_px": 1.7639,
+    "sgbm_filtered_all15_epe_px": 1.3484,
+    "sgbm_filtered_bad3_pct": 7.03,
+    "cnn_6ch_params": 24305,
+    "cnn_6ch_roc_auc_mean": 0.9754,
+    "cnn_6ch_roc_auc_std": 0.0067,
+    "cnn_6ch_accuracy_mean": 0.9459,
+    "cnn_6ch_recall_mean": 0.9204,
+    "cnn_6ch_f1_mean": 0.9316,
+    "cnn_3ch_roc_auc_mean": 0.8718,
+    "rule_roc_auc": 0.6917,
+    "numpy_max_prob_diff": 6.776710155531607e-08,
+    "joint_test_summary": {
+      "normal_accepted": 3,
+      "normal_total": 3,
+      "abnormal_rejected": 17,
+      "abnormal_total": 18
+    },
+    "real_micro_cases": [
+      {
+        "case_id": "feather_01",
+        "description": "羽毛实拍 01（透射明场）",
+        "image_size": "612x512",
+        "lr_mean_abs_diff": 0.779,
+        "cnn_probability": 0.9952,
+        "sgbm_valid_ratio_pct": 0.0,
+        "disp_mean_px": null,
+        "decision_code": "cnn_reject",
+        "status": "CNN 判定为异常，建议重新采集",
+        "accepted": false
+      },
+      {
+        "case_id": "feather_02",
+        "description": "羽毛实拍 02（离焦/灰尘）",
+        "image_size": "612x512",
+        "lr_mean_abs_diff": 0.786,
+        "cnn_probability": 0.9952,
+        "sgbm_valid_ratio_pct": 0.0,
+        "disp_mean_px": null,
+        "decision_code": "cnn_reject",
+        "status": "CNN 判定为异常，建议重新采集",
+        "accepted": false
+      },
+      {
+        "case_id": "dark_abnormal_01",
+        "description": "全暗异常帧 01",
+        "image_size": "612x512",
+        "lr_mean_abs_diff": 0.887,
+        "cnn_probability": 0.989,
+        "sgbm_valid_ratio_pct": 3.62,
+        "disp_mean_px": 16.82,
+        "decision_code": "cnn_reject",
+        "status": "CNN 判定为异常，建议重新采集",
+        "accepted": false
+      }
+    ]
+  },
+  "unit_tests": {
+    "command": "pytest tests -v",
+    "passed": 6,
+    "total": 6
+  },
+  "entry_points": [
+    "python src/stereo_matching_demo.py --benchmark",
+    "python src/minimal_quality_cnn.py --train",
+    "python src/joint_pipeline.py --eval",
+    "python src/make_figures.py",
+    "pytest tests -v",
+    "python src/desktop_app.py"
+  ]
+}

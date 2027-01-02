@@ -180,6 +180,26 @@ SGBM & 左右灰度图 & 在给定视差搜索范围内执行局部匹配与平�
 
 如表~\ref{tab:modules} 所示，两个模块职责边界清晰：CNN 不预测深度，SGBM 不负责解释故障类型。后续即便将 CNN 替换为其他分类器，只要保持输入输出接口不变，SGBM 与深度换算流程均可继续复用。
 
+\subsection{任务类型、评价指标、基本约束与可衡量目标}
+针对课程大作业需求，表~\ref{tab:req} 显式定义了本项目的任务类型、输入输出、评价指标、工程约束与可衡量验收目标。
+
+\begin{table}[H]
+\centering
+\caption{任务类型、评价指标、基本约束与可衡量目标对照}
+\label{tab:req}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.6cm} >{\centering\arraybackslash}p{2.8cm}}
+\toprule
+\textbf{维度} & \textbf{任务类型} & \textbf{评价指标 / 基本约束} & \textbf{验收目标} & \textbf{实测结果} \\
+\midrule
+帧质量判别 & 二分类 / 异常检测 & 5 折分组 CV ROC-AUC、召回率、F1 & AUC $\ge 0.90$，召回 $\ge 85\%$ & %%CNN_AUC%% / %%CNN_REC%% \\
+双目视差估计 & 逐像素回归 & Middlebury 15 景全有效 / 非遮挡 EPE、Bad-3 & EPE $< 2.0$\,px & %%SG_EPE%%（滤波 %%SGF_EPE%%） \\
+联合门控决策 & 规则串联门控 & 独立测试集正常放行率、异常拦截率、实拍暗帧拦截 & 拦截 $\ge 85\%$ & 放行 %%GATE_OK%%，拦截 %%GATE_REJ%% \\
+部署与复现 & 工程约束 & 参数量 $< 5\times10^4$、免 PyTorch 便携运行、零泄漏划分 & CPU 可跑通、单测全过 & %%CNN_PARAMS%% 参数，6/6 通过 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 % ============================== 第2章 ==============================
 \section{数据预处理过程与技术细节}
 
@@ -205,6 +225,28 @@ Middlebury v3 \texttt{trainingQ} 的 15 个场景中包含 3 对同一物理场�
   \item \textbf{曝光失衡}（\texttt{exposure\_imbalance}）：左右通道分别施加高增益（1.45--1.95）与低增益（0.38--0.65）；
   \item \textbf{串扰/混合退化}（\texttt{mixed\_crosstalk}）：以 $\epsilon\in[0.28,0.45]$ 混叠左右帧模拟偏振串扰，并叠加轻度模糊与亮度扰动。
 \end{enumerate}
+
+\subsection{数据清洗、缺失值隔离、归一化与划分比例}
+在预处理阶段，所有图像对先经过基础完整性清洗：检测文件可读性、非空数组、尺寸一致性及通道数（灰度/BGRA 统一转换为 BGR），高分辨率实拍图像按比例缩放以控制内存与延迟。对于视差真值 \texttt{.pfm} 与 SGBM 输出视差中的缺失/无效值（$\pm\infty$、\texttt{NaN}、非正值或超出搜索范围 \texttt{numDisparities}），一律通过布尔有效掩膜隔离并设为 \texttt{NaN}，严禁参与均值、EPE 统计或深度除法换算。送入 \texttt{MinimalQualityCNN} 的左右 RGB 图像统一缩放至 $128\times128$，除以 255 线性归一化至 $[0,1]$ 后沿通道维拼接为 $6\times128\times128$ 的 \texttt{float32} 张量。
+
+表~\ref{tab:split} 汇总了数据集规模、类别分布及训练/验证/测试划分比例。
+
+\begin{table}[H]
+\centering
+\caption{数据集来源、样本量、类别分布与防泄漏划分比例汇总}
+\label{tab:split}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\centering\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{3.0cm} >{\centering\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{任务 / 集合} & \textbf{样本量} & \textbf{类别 / 标签分布} & \textbf{划分比例} & \textbf{防泄漏策略} \\
+\midrule
+SGBM 基准 & 15 对 & 真实激光扫描真值 & 10/2/3（67/13/20\%） & 3 对变体归并为 12 个物理场景族 \\
+CNN 合成集 & 450 对 & 270 正常 / 180 异常 & 5 折分组 CV（80/20\%） & 按场景族分组划分，无同景跨折 \\
+联合门控测试 & 21 例 & 3 正常 + 18 异常 & 独立留出 3 场景族 & Adirondack / Pipes / Recycle \\
+真实显微样例 & 3 对 & 无人工标签与真值 & 仅作推理演示 & 不参与训练，不做定量宣称 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \textbf{数据边界说明}：上述 450 对标签属于程序生成的合成标签。模型在合成集上的高准确率仅表明其能有效识别对应的人工扰动模式，并不能直接等价于真实显微相机的全部故障分布；实际工程落地仍需补充实拍故障采集与人工复核标注。针对正常样本（270）多于异常样本（180）的轻度不平衡（比例 $1.5:1$），训练时在二元交叉熵损失中设置正类权重 $\text{pos\_weight}=N_{\text{neg}}/N_{\text{pos}}=1.5$。
 
@@ -245,35 +287,59 @@ Middlebury v3 \texttt{trainingQ} 的 15 个场景中包含 3 对同一物理场�
 \end{tabularx}
 \end{table}
 
-在具备可靠标定参数的普通针孔模型下，深度近似计算公式为：
+在具备可靠标定参数的普通针孔模型下，深度近似公式可由三步几何投影推导得出：
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+  \item \textbf{建立坐标}：设左相机光心在 $(0,0)$、右相机光心在 $(b,0)$，空间物点为 $P=(X,Z)$，其中 $Z$ 为深度；
+  \item \textbf{写出投影}：左图水平投影坐标与 $X/Z$ 成正比，右图相对右光心的横向投影与 $(X-b)/Z$ 成正比；
+  \item \textbf{左右相减}：两投影之差为视差 $d$，横向位置 $X$ 被消去，得 $d = f\cdot b/Z$，计入主点偏移 $d_{\text{offs}}$ 后即为：
+\end{enumerate}
 \begin{equation}
   z = \frac{f \cdot b}{d + d_{\text{offs}}},
 \end{equation}
-其中 $f$ 为焦距（像素），$b$ 为基线，$d_{\text{offs}}$ 为主点水平偏移。对于近远心显微光路及存在物镜畸变的系统，该式仅用于演示相对深度趋势，微米级绝对高度仍需标准台阶与重复测量标定。
+其中 $f$ 为像素焦距，$b$ 为基线，$d_{\text{offs}}$ 来自光轴装配误差或主点偏移。若图像经过缩放，则 $f$ 与 $d_{\text{offs}}$ 须按缩放比例同步换算；对于接近平行投影的远心显微光路，深度关系更接近线性形式，因此微米级绝对高度仍需标准台阶高度件与独立真值标定。
 
 \subsection{模块二：最小 CNN 帧质量分类网络}
 \texttt{MinimalQualityCNN} 将左、右 RGB 图像各自缩放至 $128\times128$ 并归一化至 $[0,1]$，随后沿通道维拼接为 $6\times128\times128$ 张量输入。与仅看单张左图的 3 通道网络相比，6 通道拼接允许首层卷积同时感知左右曝光差异、极线错位和偏振串扰鬼影。网络共包含 \textbf{%%CNN_PARAMS%% 个可训练参数}，具体结构如表~\ref{tab:cnn_arch} 所示。
 
 \begin{table}[H]
 \centering
-\caption{\texttt{MinimalQualityCNN} 网络结构与张量维度}
+\caption{\texttt{MinimalQualityCNN} 网络结构、维度、激活函数与参数量}
 \label{tab:cnn_arch}
 \small
-\begin{tabularx}{\textwidth}{l c c X}
+\begin{tabularx}{\textwidth}{l c c c c X}
 \toprule
-\textbf{层名称} & \textbf{关键超参} & \textbf{输出尺寸} & \textbf{作用} \\
+\textbf{层名称} & \textbf{输入维度} & \textbf{输出维度} & \textbf{激活} & \textbf{参数量} & \textbf{作用} \\
 \midrule
-输入层 & RGB 双图拼接 & $6\times128\times128$ & 联合表示左右亮度、纹理与对齐关系 \\
-卷积块 1 & Conv(6$\to$16, $k$=3, $s$=2)+BN+ReLU & $16\times64\times64$ & 提取颜色、亮度与基础边缘特征 \\
-卷积块 2 & Conv(16$\to$32, $k$=3, $s$=2)+BN+ReLU & $32\times32\times32$ & 提取模糊、错位与局部纹理变化 \\
-卷积块 3 & Conv(32$\to$64, $k$=3, $s$=2)+BN+ReLU & $64\times16\times16$ & 组合更大感受野的空间退化模式 \\
-全局平均池化 & \texttt{AdaptiveAvgPool2d(1)} & $64\times1\times1$ & 汇总整幅图像特征响应并压缩参数 \\
-分类头 & Flatten + Dropout(0.2) + Linear(64$\to$1) & 1 & 输出异常 logit，经 Sigmoid 得概率 \\
+卷积块 1 (Conv+BN) & $6\times128\times128$ & $16\times64\times64$ & ReLU & 912 & 颜色、亮度与基础边缘 \\
+卷积块 2 (Conv+BN) & $16\times64\times64$ & $32\times32\times32$ & ReLU & 4,704 & 模糊、错位与局部纹理 \\
+卷积块 3 (Conv+BN) & $32\times32\times32$ & $64\times16\times16$ & ReLU & 18,624 & 组合空间退化模式 \\
+全局平均池化 (GAP) & $64\times16\times16$ & $64\times1\times1$ & -- & 0 & 汇总响应并压缩参数 \\
+Dropout(0.2) + Linear & $64$ & $1$ & Sigmoid* & 65 & 输出异常概率（共 %%CNN_PARAMS%%） \\
+\bottomrule
+\end{tabularx}
+{\footnotesize *注：训练时输出 raw logit 接入 \texttt{BCEWithLogitsLoss} 以保证数值稳定，推理时经 Sigmoid 转为概率。}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{训练超参数、正则化策略、模型选优及选择依据}
+\label{tab:hyper}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{配置项} & \textbf{取值} & \textbf{设计理由与选择依据} \\
+\midrule
+损失函数 & \texttt{BCEWithLogitsLoss(pos\_weight=1.5)} & 正常/异常为 $1.5:1$，加权缓解多数类偏置并稳定数值 \\
+优化器 & \texttt{Adam} & 轻量小样本网络收敛平稳、对初始学习率不敏感 \\
+学习率与调度 & \texttt{lr=1e-3} + \texttt{CosineAnnealingLR} & 前期快速下降，后期平滑退火避免验证损失震荡 \\
+Batch size / Epoch & 32 / 50 轮（末折防单样本 \texttt{drop\_last}） & 兼顾 BatchNorm 统计稳定性与 CPU/GPU 训练耗时 \\
+正则化与增强 & BN + Dropout(0.2) + WD($10^{-4}$) + 保几何翻转 & 抑制 12 场景族小样本过拟合，保持极线方向一致性 \\
+检查点选优（早停等价） & 每折保存验证集 \texttt{val\_loss} 最低权重 & 防止训练末期过拟合导致泛化概率校准变差 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-训练采用带正类权重（\texttt{pos\_weight=1.5}）的 \texttt{BCEWithLogitsLoss}、\texttt{Adam} 优化器（学习率 $1\times10^{-3}$，权重衰减 $1\times10^{-4}$）、余弦退火调度（\texttt{CosineAnnealingLR}），每折训练 50 轮，批大小 32，并按验证集损失选取最优权重。训练期施加保几何对称增强（同步垂直翻转，或左右图互换并同步水平翻转）。此外，本文实现了数学等价的 \texttt{Conv2d+BatchNorm2d} 权重融合导出（\texttt{minimal\_quality\_cnn\_weights.npz}），使离线桌面端无需依赖庞大的 PyTorch 运行库即可完成毫秒级推理。
+此外，本文实现了数学等价的 \texttt{Conv2d+BatchNorm2d} 权重融合导出（\texttt{minimal\_quality\_cnn\_weights.npz}），使离线桌面端无需依赖庞大的 PyTorch 运行库即可完成毫秒级推理。
 
 \subsection{三态联合质量门控决策}
 在端到端推理中，系统依次执行两道质量门控：
@@ -395,6 +461,27 @@ else:
 \label{fig:ui}
 \end{figure}
 
+\subsection{核心指标含义与适用边界汇总}
+为便于非视觉背景读者快速理解上述定量数字的实际意义与适用边界，表~\ref{tab:plain_metrics} 汇总了全部核心实验指标的解释口径。
+
+\begin{table}[H]
+\centering
+\caption{核心实验指标业务含义与适用边界对照表}
+\label{tab:plain_metrics}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{实测指标} & \textbf{实际含义与适用边界} \\
+\midrule
+SGBM EPE：%%SG_EPE%% $\to$ %%SGF_EPE%% & 公开基准上的平均像素视差误差；加入 LRC 与中值滤波后误差下降约 24\%，Bad-3 降至 %%SGF_BAD3%%。 \\
+6 通道 CNN ROC-AUC：%%CNN_AUC%% & 反映模型对正常/异常图像对的排序区分能力；基于程序合成标签获得，不等同于真实显微故障准确率。 \\
+异常召回率：%%CNN_REC%% & 在合成异常样本中，大约每 100 对异常能够拦截 92 对；对依赖双图关系的错帧较单目模型有明显提升。 \\
+联合门控：%%GATE_OK%% 放行，%%GATE_REJ%% 拦截 & 独立测试集未误杀正常帧，唯一漏检为接近阈值的模糊帧（概率 0.4838 $<$ 0.50）。 \\
+真实显微 3 组样品 & CNN 异常概率均高于 0.989、SGBM 有效率仅 0.0\%--3.6\%，全部触发重采告警；属于定性验证，不宣称微米级误差。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 % ============================== 第5章 ==============================
 \section{项目总结与改进建议}
 
@@ -407,12 +494,19 @@ else:
   \item 通过三态联合质量门控串联两个模块，在独立测试集与真实显微实拍样品上均完成了拦截验证，并交付包含融合 NumPy 推理的免安装离线桌面客户端。
 \end{enumerate}
 
-\subsection{当前局限与改进路线}
-结合实验结果与工程边界，当前方案仍存在三点明确局限，对应后续可执行改进方向：
+\subsection{当前局限性剖析（数据 / 模型 / 实验设计）}
+结合实验现象与工程边界，当前方案仍存在以下三类明确局限：
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{数据局限}：CNN 训练与交叉验证依赖基于公开数据程序生成的 450 对合成退化标签，尚未覆盖真实显微拍摄中的复杂灰尘、气泡、非均匀照明与液晶驱动抖动；真实显微实拍样品仅 3 对且无人工故障标签与同步 A/B 帧日志。
+  \item \textbf{模型局限}：为控制参数量与 CPU 推理速度，输入分辨率压缩至 $128\times128$，导致在 6 类退化中对小幅度“图像错帧”的召回率相对最低（73.3\%）；此外二分类结构仅判定“异常/正常”，尚不区分具体故障子类。
+  \item \textbf{实验设计局限}：针孔近似公式 $z=f\cdot b/(d+d_{\text{offs}})$ 无法替代近远心显微光路畸变校正；且当前缺乏标准台阶高度件与重复测量数据，门控阈值 $0.50$ / $0.25$ 分别来自合成验证集与经验初值，而非真实光路最优标定阈值。
+\end{itemize}
+
+\subsection{具体可执行的改进建议}
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
-  \item \textbf{合成标签与真实故障域差异}：当前 CNN 训练依赖程序合成退化。后续应在修复液晶切换控制后，采集包含真实离焦、灰尘、暗帧、过曝与串扰的显微图像，并由人工复核建立真实标注集以重新微调网络与门控阈值。
-  \item \textbf{图像错帧召回率仍有提升空间}：当前最小 CNN 在 6 类退化中对“图像错帧”的召回率相对最低（73.3\%），原因是 $128\times128$ 缩放后小幅度平移不明显。后续可将输入分辨率提升至 $192\times192$，或在轻量特征上补充左右帧互相关偏移特征。
-  \item \textbf{绝对微米级高度标定缺失}：针孔公式 $z=f\cdot b/(d+d_{\text{offs}})$ 不能直接替代近远心显微光路标定。后续需结合标准台阶高度块、重复测量统计与畸变校正，建立像素视差至微米高度的实测映射曲线。
+  \item \textbf{建立真实显微故障标注集并微调模型}：在修复液晶驱动板 L/R 同步切换指令后，采集涵盖正常、欠曝、过曝、离焦、错帧与串扰的实拍图像对及采集日志，经人工复核标注后按物理样品分组微调 CNN 并重新扫描门控阈值。预期方向：缩小合成域与真实显微域之间的分布差距，提升实拍故障拦截可靠性。
+  \item \textbf{提升输入分辨率或融合轻量错帧特征}：将输入分辨率提升至 $192\times192$，或在轻量特征旁拼接左右图相位互相关偏移峰特征。预期方向：改善小幅度平移错帧的检出率（目标从 73.3\% 提升至 90\% 以上），并维持 CPU 毫秒级响应。
+  \item \textbf{完成标准台阶微米级绝对高度标定}：采用已知高度标准台阶样本与重复测量统计，拟合像素视差与物理高度的标定曲线并纳入畸变校正。预期方向：使通过质量门控的视差图从“相对高度轮廓”升级为具备可验证微米级误差报告的定量测量结果。
 \end{enumerate}
 
 % ============================== 参考文献 ==============================
@@ -425,6 +519,7 @@ else:
 \end{thebibliography}
 
 % ============================== 附录 ==============================
+\clearpage
 \appendix
 \section{代码目录结构与复现指令}
 \begin{lstlisting}[language=bash]
